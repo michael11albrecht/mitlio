@@ -4,6 +4,10 @@ Surviving mutants that no behavioural test can distinguish from the original.
 Source: `make mutate` (mutation_test 1.8.1). Review this list when the tool
 or the domain code changes; a new survivor must be killed or added here with a reason.
 
+The nightly workflow (`mutation-nightly.yml`) parses this file to skip recorded equivalents: the
+`hashCode` `Files:` list, `` `path:line` `` entries and the `% -N` bullets. Keep those formats, or the
+run fails loudly. Other entries (e.g. regex alternatives) are still filed as issues.
+
 ## `hashCode` argument order (34 mutants)
 
 Mutation: reorder the arguments of `Object.hash(...)` in a `hashCode` getter

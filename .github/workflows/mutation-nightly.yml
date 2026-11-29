@@ -44,38 +44,85 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
-          import subprocess, json, os
+          import subprocess, json, os, re, sys
           import xml.etree.ElementTree as ET
 
           MAX_ISSUES = 3
+          # Equivalents are read from docs/mutation-equivalents.md (formats: the hashCode "Files:" list,
+          # `path:line` entries and "- `path` ... `% -N`" bullets). Unreadable => fail loudly.
+          doc = open("docs/mutation-equivalents.md", encoding="utf-8").read()
+          m = re.search(r"^## `hashCode` argument order.*?^Files:(.*?)\n\n", doc, re.S | re.M)
+          if not m:
+              sys.exit("docs/mutation-equivalents.md: hashCode section / 'Files:' list not found")
+          hash_files = set(re.findall(r"`([\w/]+\.dart)`", m.group(1)))
+          if not hash_files:
+              sys.exit("docs/mutation-equivalents.md: no files parsed from the hashCode 'Files:' list")
+          line_equiv = set(re.findall(r"`([\w/]+\.dart):(\d+)`", doc))
+          mod_equiv = [(f, int(n)) for f, n in re.findall(r"^- `([\w/]+\.dart)`.*?% -(\d+)`", doc, re.M)]
+          print(f"equivalents: {len(hash_files)} hashCode file(s), {len(line_equiv)} file:line, {len(mod_equiv)} modulo")
+
+          def doc_path(name):
+              return name.removeprefix("lib/src/")
+
+          def hash_args(src):
+              h = re.search(r"hashCode\s*=>\s*Object\.hash\((.*)\);", src)
+              return sorted(a.strip() for a in h.group(1).split(",")) if h else None
+
+          def is_equivalent(name, line, orig, mod):
+              p = doc_path(name)
+              if p in hash_files:
+                  a, b = hash_args(orig), hash_args(mod)
+                  if a is not None and a == b:
+                      return True
+              if (p, str(line)) in line_equiv:
+                  return True
+              return any(p == f and f"% {n}" in orig and f"% -{n}" in mod for f, n in mod_equiv)
+
           root = ET.parse("build/mutation/report/mutation-test-report.xml").getroot()
           groups = []
+          skipped = 0
           for f in root.iter("file"):
-              muts = [(m.get("line"), (m.findtext("original") or "").strip(),
-                       (m.findtext("modified") or "").strip()) for m in f.iter("mutation")]
+              muts = []
+              for mu in f.iter("mutation"):
+                  line, orig, mod = mu.get("line"), (mu.findtext("original") or "").strip(), (mu.findtext("modified") or "").strip()
+                  if is_equivalent(f.get("name"), line, orig, mod):
+                      skipped += 1
+                  else:
+                      muts.append((line, orig, mod))
               if muts:
                   groups.append((f.get("name"), muts))
           groups.sort(key=lambda g: (-len(g[1]), g[0]))
-          print(f"{len(groups)} file(s) with survivors; filing at most {MAX_ISSUES}")
+          print(f"{skipped} survivor(s) skipped as recorded equivalents")
+          print(f"{len(groups)} file(s) with new survivors; filing at most {MAX_ISSUES}")
 
           def gh(*args):
-              return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
+              r = subprocess.run(["gh", *args], capture_output=True, text=True)
+              if r.returncode != 0:
+                  print(f"::error::gh {' '.join(args[:2])} failed (exit {r.returncode})\nstdout: {r.stdout}\nstderr: {r.stderr}")
+                  raise RuntimeError(f"gh {' '.join(args[:2])} failed")
+              return r.stdout
 
           run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          failures = 0
           for name, muts in groups[:MAX_ISSUES]:
-              title = f"Mutation survivors in {name}"
-              lines = [f"- line {l}: `{o}` -> `{m}`" for l, o, m in sorted(muts, key=lambda x: int(x[0]))]
-              body = (f"Surviving mutants in `packages/domain/{name}` ({len(muts)}), from the nightly run {run_url}.\n\n"
-                      + "\n".join(lines)
-                      + "\n\n**Task:** kill them with behavioural tests (no production changes unless a mutant reveals a bug).\n")
-              found = json.loads(gh("issue", "list", "--state", "open", "--search", f'"{title}" in:title',
-                                    "--json", "number,title", "--limit", "20"))
-              existing = [i for i in found if i["title"] == title]
-              if existing:
-                  n = existing[0]["number"]
-                  gh("issue", "edit", str(n), "--body", body)
-                  print(f"updated #{n}: {title}")
-              else:
-                  print("created:", gh("issue", "create", "--title", title, "--body", body,
-                                       "--label", "agent-ready").strip())
+              try:
+                  title = f"Mutation survivors in {name}"
+                  lines = [f"- line {l}: `{o}` -> `{m}`" for l, o, m in sorted(muts, key=lambda x: int(x[0]))]
+                  body = (f"Surviving mutants in `packages/domain/{name}` ({len(muts)}), from the nightly run {run_url}.\n\n"
+                          + "\n".join(lines)
+                          + "\n\n**Task:** kill them with behavioural tests (no production changes unless a mutant reveals a bug).\n")
+                  found = json.loads(gh("issue", "list", "--state", "open", "--search", f'"{title}" in:title',
+                                        "--json", "number,title", "--limit", "20"))
+                  existing = [i for i in found if i["title"] == title]
+                  if existing:
+                      n = existing[0]["number"]
+                      gh("issue", "edit", str(n), "--body", body)
+                      print(f"updated #{n}: {title}")
+                  else:
+                      print("created:", gh("issue", "create", "--title", title, "--body", body,
+                                           "--label", "agent-ready").strip())
+              except RuntimeError:
+                  failures += 1
+          if failures:
+              sys.exit(f"{failures} issue operation(s) failed, see errors above")
           PY
