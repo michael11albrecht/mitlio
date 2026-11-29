@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0](https://github.com/michael11albrecht/mitlio/compare/mitlio-v0.5.0...mitlio-v0.6.0) (2026-11-29)
+
+
+### Features
+
+* **web:** enable route field via ROUTE_WEB deploy var (PW-T12, [#207](https://github.com/michael11albrecht/mitlio/issues/207)) ([#301](https://github.com/michael11albrecht/mitlio/issues/301)) ([85b24dc](https://github.com/michael11albrecht/mitlio/commit/85b24dced49064b623db53218f02555a20738034))
+* **web:** make fuel price scope (nearby / PLZ / Germany) obvious ([#302](https://github.com/michael11albrecht/mitlio/issues/302)) ([6e0e20f](https://github.com/michael11albrecht/mitlio/commit/6e0e20f99e5a3ca387937b3a5e1050350e5f7e8f))
+
+
+### Bug Fixes
+
+* **ios:** add photo library and location-always purpose strings ([#298](https://github.com/michael11albrecht/mitlio/issues/298)) ([ec62075](https://github.com/michael11albrecht/mitlio/commit/ec62075c43e7eb0a2d67550724a7cc579f133d0e))
+
 ## [0.5.0](https://github.com/michael11albrecht/mitlio/compare/mitlio-v0.4.0...mitlio-v0.5.0) (2026-11-22)
 
 
