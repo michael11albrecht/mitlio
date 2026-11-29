@@ -103,13 +103,13 @@ test.describe('privacy text gate', () => {
     const on = buildLegalTexts(true, true);
     for (const locale of ['de', 'en'] as const) {
       const privacy = on[locale].privacy;
-      const section = privacy.sections.find((s) => s.heading.startsWith(locale === 'de' ? 'Strecke berechnen' : 'Calculating a route'));
+      const section = privacy.sections.find((s) => s.heading === (locale === 'de' ? 'Strecke berechnen (Website)' : 'Calculating a route (website)'));
       expect(section, locale).toBeDefined();
       expect(JSON.stringify(section)).toContain('openrouteservice');
       expect(findPlaceholders(privacy).some((p) => p.startsWith('[[ENTWURF'))).toBe(false);
       expect(JSON.stringify(privacy)).toContain('HeiGIT');
-      // The default text (flag off) does not name the provider.
-      expect(JSON.stringify(buildLegalTexts(true)[locale].privacy)).not.toContain('openrouteservice');
+      // The default text (flag off) has no website route section (the app section is always there).
+      expect(buildLegalTexts(true)[locale].privacy.sections.some((x) => x.heading === section?.heading)).toBe(false);
     }
     expect(on.de.privacy.sections.length).toBe(on.en.privacy.sections.length);
     expect(legalTexts.de.privacy.sections.length).toBe(buildLegalTexts(true).de.privacy.sections.length);

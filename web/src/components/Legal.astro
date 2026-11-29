@@ -16,7 +16,7 @@ const t = messages[locale];
 const heading = t[route];
 const text = fillAddress(legalTexts[locale][route], process.env);
 
-// DRAFT, have it reviewed before publishing. Fails the production build while `[[` placeholders remain.
+// Fails the production build while `[[` placeholders remain.
 assertNoPlaceholders(text, SITE_URL, process.env.LEGAL_STRICT === '1');
 // Release gate: a production app config with a Supabase URL needs the sync sections in the privacy text.
 if (route === 'privacy') assertSyncDisclosed(prodConfig.SUPABASE_URL, text, syncPrivacySections[locale]);
