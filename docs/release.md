@@ -23,7 +23,7 @@ opt-in gate; verify this in the staging crash test above.
 
 ## Legal texts (Impressum, Datenschutzerklärung) — release blocker
 
-Status: DRAFT ("Entwurf, vor Veröffentlichung prüfen lassen", e.g. a lawyer or a generator such as eRecht24).
+Status: final, written to the best of our knowledge (owner accepted the risk, BLOCKERS 7 and 22).
 
 - Source: `web/src/i18n/legal.ts` (DE and EN, rendered by `web/src/components/Legal.astro`). The app links to
   these pages from Settings > Datenschutz (`app/lib/features/settings/data/repositories/legal_links_repository.dart`)

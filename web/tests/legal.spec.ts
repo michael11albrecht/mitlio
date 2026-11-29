@@ -145,6 +145,28 @@ test.describe('contacts and authority', () => {
   });
 });
 
+test.describe('feedback, imprint and final wording', () => {
+  test('feedback section states data, bucket, retention, bases and GitHub in DE and EN', () => {
+    for (const [locale, heading, days] of [
+      ['de', 'Feedback aus der App', `${retention.feedback_days} Tagen`],
+      ['en', 'Feedback from the app', `${retention.feedback_days} days`],
+    ] as const) {
+      const section = legalTexts[locale].privacy.sections.find((s) => s.heading === heading);
+      expect(section, heading).toBeDefined();
+      const text = flat({ sections: [section!] });
+      for (const needle of ['GitHub', 'Screenshot', 'Supabase', days, 'Art. 6', 'privacy@mitlio.de']) {
+        expect(text, `${locale}: ${needle}`).toContain(needle);
+      }
+    }
+  });
+
+  test('the imprint has no § 18 MStV block and no text reads as a draft', () => {
+    for (const t of ALL_TEXTS) {
+      expect(flat(t)).not.toMatch(/MStV|ENTWURF|Entwurf|draft/i);
+    }
+  });
+});
+
 test.describe('structure and DE/EN parity', () => {
   const shape = (t: (typeof ALL_TEXTS)[number]) =>
     t.sections.map((s) => [(s as { emphasis?: boolean }).emphasis === true, s.paragraphs?.length ?? 0, s.items?.length ?? 0]);

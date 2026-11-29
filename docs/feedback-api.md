@@ -65,7 +65,7 @@ issue says it is untrusted. Titles are one line with `@` neutralised.
 
 ## Retention
 
-`feedback_days` = 90 in `supabase/retention.json` (DRAFT, owner decides). Daily cron `feedback-cleanup` (0021) calls
+`feedback_days` = 90 in `supabase/retention.json` (owner decided). Daily cron `feedback-cleanup` (0021) calls
 this function with the header `x-feedback-cleanup: <token>`; the function deletes files older than the period through
 the Storage API (a SQL delete would leave the bytes in the object store). Inert until the Vault secrets exist.
 GitHub issues are not deleted automatically; the owner closes/deletes them while triaging.
@@ -88,12 +88,12 @@ The bucket is created by migration 0021 (Storage must be enabled in the project,
 the owner: sign-off of the privacy text below, a retention decision, and the labels `user-feedback` / `needs-triage`
 (GitHub creates missing labels on first use).
 
-## Privacy text (DRAFT, needs owner sign-off, not yet published in `web/src/i18n/legal.ts`)
+## Privacy text (published in `web/src/i18n/legal.ts`, section "Feedback aus der App"; below is the original outline)
 
 Add to the data-protection page once the feature is switched on (the periods come from `retention.json`
 `feedback_days`):
 
-**DE (Entwurf).** *Feedback aus der App.* Wenn du uns über „Einstellungen > Feedback“ schreibst, senden wir deinen
+**DE.** *Feedback aus der App.* Wenn du uns über „Einstellungen > Feedback“ schreibst, senden wir deinen
 Text (und, wenn du es auswählst, bis zu drei Screenshots, deine E-Mail-Adresse und Versionsangaben: App-Version,
 Betriebssystem, Sprache) an unseren Supabase-Dienst (Edge Function, EU) und von dort als Ticket an GitHub (GitHub, Inc.,
 USA, Standardvertragsklauseln / DPF). Das Ticket enthält deinen Text und, nur wenn du es erlaubst, App-Version,
@@ -103,7 +103,7 @@ für uns lesbar; wir löschen sie nach 90 Tagen. Rechtsgrundlage: Art. 6 Abs. 1 
 Rückmeldung) bzw. lit. a für freiwillige Angaben. Zum Schutz vor Missbrauch speichern wir einen gesalzenen Hash deiner
 IP-Adresse für einen Tag (Rate-Limit). Du kannst jederzeit Löschung verlangen: privacy@mitlio.de.
 
-**EN (draft).** *Feedback from the app.* If you write to us via "Settings > Feedback", we send your text (and, if you
+**EN.** *Feedback from the app.* If you write to us via "Settings > Feedback", we send your text (and, if you
 choose, up to three screenshots, your e-mail address and version details: app version, operating system, language) to
 our Supabase service (Edge Function, EU) and from there as an issue to GitHub (GitHub, Inc., USA, SCCs / DPF). The issue
 contains your text and, only if you allow it, app version, operating system and language; it is publicly readable, so

@@ -1,5 +1,5 @@
-// ENTWURF, vor Veröffentlichung prüfen lassen (z. B. Anwalt oder Generator wie eRecht24).
-// DRAFT, have it reviewed before publishing (e.g. a lawyer or a generator such as eRecht24).
+// Final texts, written to the best of our knowledge for a small private project (owner accepted the risk,
+// docs/BLOCKERS.md items 7 and 22). Re-read them whenever a data flow changes (docs/data-flows.md).
 //
 // Source of truth for the Impressum / Datenschutzerklärung and their English versions (imprint / privacy).
 // Every statement is based on the code and docs; the PR that introduced this file lists where each one was
@@ -50,10 +50,6 @@ const de = {
         heading: 'Kontakt',
         paragraphs: ['E-Mail: contact@mitlio.de', 'Kontaktformular: mitlio.de/kontakt/'],
       },
-      {
-        heading: 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV',
-        paragraphs: ['Michael Albrecht, Anschrift wie oben.'],
-      },
     ],
   },
   privacy: {
@@ -63,10 +59,11 @@ const de = {
         items: [
           'Die App speichert deine Daten auf deinem Gerät. Es gibt kein Konto und keine Werbung.',
           'Deine IBAN bleibt verschlüsselt auf dem Gerät und wird nie übertragen.',
-          'Unser Server liefert nur Spritpreise und Wechselkurse und nimmt Nachrichten aus dem Kontaktformular entgegen.',
+          'Unser Server liefert nur Spritpreise, Wechselkurse und Strecken und nimmt Nachrichten aus dem Kontaktformular und Feedback aus der App entgegen.',
           'Dein Standort und Absturzberichte werden nur mit deiner Zustimmung verwendet.',
           'Die Website setzt keine Cookies und nutzt keine Analyse- oder Werbedienste.',
           'Website, App und Server sprechen nur über verschlüsselte Verbindungen (HTTPS/TLS).',
+          'Feedback aus der App ist freiwillig. Screenshots und deine E-Mail-Adresse löschen wir nach ' + deDaysDat(r.feedback_days) + '.',
         ],
       },
       {
@@ -100,6 +97,14 @@ const de = {
         ],
       },
       {
+        heading: 'Strecke berechnen (App)',
+        paragraphs: [
+          'In der Fahrt- und Reiseabrechnung kannst du optional „Start und Ziel eingeben, Strecke berechnen“ aufklappen. Erst wenn du mindestens 3 Zeichen tippst, sendet die App den Text (kurz nach dem letzten Tastendruck) an unsere Edge Function bei Supabase, nach deiner Auswahl die Koordinaten von Start und Ziel. Dafür braucht die App weder deinen Standort noch GPS.',
+          'Unser Server leitet den Text und die Koordinaten an openrouteservice (HeiGIT gGmbH, Heidelberg, Deutschland) und, falls dieser Dienst ausfällt, an Geoapify (Geoapify GmbH, Karlsruhe, Deutschland) weiter. Beide sehen nur die Adresse unseres Servers, nicht deine IP-Adresse und keine Nutzerkennung. Eine Adresse kann ein personenbezogenes Datum sein (zum Beispiel deine Wohnadresse). Wir speichern weder Text noch Koordinaten, schreiben sie nicht in Protokolle und legen sie nicht zwischen. In der Fahrt landet nur die Entfernung. Gespeicherte Orte („Zuhause“, „Arbeit“) bleiben auf deinem Gerät.',
+          'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (du löst die Berechnung selbst aus). Die Funktion ist freiwillig, die Kilometer kannst du von Hand eintragen. Für den Missbrauchsschutz gilt „Missbrauchsschutz (Rate Limit)“. Karten- und Routendaten: © OpenStreetMap-Mitwirkende.',
+        ],
+      },
+      {
         heading: 'Missbrauchsschutz (Rate Limit)',
         paragraphs: [
           'Damit niemand unseren Server überlastet, begrenzen wir die Zahl der Anfragen pro Gerät oder Netz. Dafür speichern wir deine IP-Adresse nur als Hash mit geheimem Zusatz (Salt), nicht im Klartext.',
@@ -128,7 +133,7 @@ const de = {
         heading: 'Server (Supabase)',
         paragraphs: [
           'Unser Server läuft bei Supabase (Supabase Pte. Ltd., Singapur) in der Region eu-central-1 (Frankfurt). Supabase ist unser Auftragsverarbeiter. Es gilt ein Auftragsverarbeitungsvertrag. Weil Supabase ihren Sitz in Singapur hat, stützen sich Übermittlungen in Drittländer auf Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO), die Teil dieses Vertrags sind. Unterauftragsverarbeiter sind AWS, Cloudflare und Google.',
-          'Heute läuft dort nur die Abfrage von Spritpreisen und Wechselkursen sowie die Annahme von Nachrichten aus dem Kontaktformular. Konten, Gruppen-Synchronisierung und Push-Nachrichten gibt es noch nicht.',
+          'Heute läuft dort nur die Abfrage von Spritpreisen, Wechselkursen und Strecken sowie die Annahme von Nachrichten aus dem Kontaktformular und von Feedback aus der App. Konten, Gruppen-Synchronisierung und Push-Nachrichten gibt es noch nicht.',
           `Die Plattform-Logs von Supabase (technische Protokolle der Anfragen an den Server) werden höchstens ${deDays(r.platform_logs_max_days)} aufbewahrt. Die genaue Dauer legt Supabase fest.`,
         ],
       },
@@ -152,6 +157,16 @@ const de = {
         ],
       },
       {
+        heading: 'Feedback aus der App',
+        paragraphs: [
+          'Wenn du uns über „Einstellungen, Feedback“ schreibst, sendest du die Art der Rückmeldung (Problem, Idee oder Frage) und deinen Text an unsere Edge Function bei Supabase. Optional kannst du bis zu drei Screenshots, eine E-Mail-Adresse (nur wenn du eine Antwort möchtest) und Diagnosedaten (App-Version, Betriebssystem, Sprache) mitsenden. Die Diagnosedaten sind standardmäßig aus, du siehst vorher, was gesendet wird.',
+          'Von dort legt die Funktion ein Ticket bei GitHub an (GitHub, Inc., USA, unser Auftragsverarbeiter bzw. Dienstleister für die Ticketverwaltung; Übermittlung auf Grundlage des EU-US Data Privacy Framework bzw. von Standardvertragsklauseln). Das Ticket enthält deinen Text und, nur wenn du es erlaubt hast, App-Version, Betriebssystem und Sprache. Es kann öffentlich lesbar sein. Schreib deshalb keine privaten Daten in den Text, zum Beispiel keine Namen anderer, keine IBAN und keine Adresse.',
+          `Screenshots und deine E-Mail-Adresse stehen nicht im Ticket. Sie liegen in einem nicht öffentlichen Speicher bei Supabase (EU, Frankfurt), den nur wir lesen können, und werden nach ${deDaysDat(r.feedback_days)} automatisch gelöscht. Screenshots können Namen und Beträge zeigen. Prüfe sie vor dem Senden. Der Text im GitHub-Ticket wird nicht automatisch gelöscht: Wir schließen oder löschen das Ticket, wenn wir die Rückmeldung bearbeitet haben, und auf Wunsch früher.`,
+          'Zum Schutz vor Missbrauch speichern wir einen Hash deiner IP-Adresse mit geheimem Zusatz (Salt) und einen Zähler (siehe „Missbrauchsschutz (Rate Limit)“). Fehlerprotokolle des Servers enthalten nie Text, E-Mail-Adresse oder Screenshots. Wir lesen jede Rückmeldung selbst. Es gibt keine automatische Auswertung.',
+          'Rechtsgrundlage: unser berechtigtes Interesse, deine Rückmeldung zu bearbeiten und die App zu verbessern (Art. 6 Abs. 1 lit. f DSGVO), für die freiwilligen Angaben (Screenshots, E-Mail-Adresse, Diagnosedaten) deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du durch das Mitsenden erteilst und jederzeit widerrufen kannst. Die Funktion ist freiwillig. Löschung verlangst du unter privacy@mitlio.de.',
+        ],
+      },
+      {
         heading: 'Speicherdauer',
         items: [
           'Daten auf deinem Gerät: bis du sie löschst oder die App deinstallierst.',
@@ -161,6 +176,7 @@ const de = {
           'Server-Logs der Website bei Firebase Hosting: verarbeitet Google. Nach Angaben von Google bleibt die IP-Adresse dort einige Monate gespeichert. Wir haben keinen Zugriff darauf und werten sie nicht aus.',
           'Versandprotokolle bei Resend: legt Resend fest.',
           `E-Mails und Nachrichten aus dem Kontaktformular: ${deMonths(r.email_months)} nach der letzten Nachricht.`,
+          `Feedback aus der App: Screenshots und E-Mail-Adresse ${deDays(r.feedback_days)}. Der Text im GitHub-Ticket bleibt, bis wir das Ticket schließen oder löschen.`,
           `Datenschutzanfragen und unsere Antworten: ${deYears(r.privacy_request_years)}, um nachzuweisen, dass wir deine Rechte erfüllt haben (Rechenschaftspflicht, Art. 5 Abs. 2 DSGVO).`,
         ],
       },
@@ -177,6 +193,8 @@ const de = {
           'Resend, Plus Five Five, Inc. (Auftragsverarbeiter): Versand der Kontaktformular-Nachrichten, siehe „Kontaktformular“.',
           'Google Ireland Limited (Auftragsverarbeiter): Firebase Hosting der Website, siehe „Website“.',
           'Functional Software, Inc. (Sentry) (Auftragsverarbeiter): Absturzberichte, nur mit deiner Einwilligung, siehe „Absturzberichte“.',
+          'GitHub, Inc.: Tickets aus dem App-Feedback, siehe „Feedback aus der App“.',
+          'HeiGIT gGmbH (openrouteservice), ersatzweise Geoapify GmbH: erhalten bei der Streckenberechnung in der App Adresstext und Koordinaten ohne deine IP-Adresse, siehe „Strecke berechnen (App)“.',
           'Tankerkönig UG (haftungsbeschränkt): erhält nur den gerundeten Punkt, keine personenbezogenen Daten, siehe „Spritpreise“.',
           'Europäische Kommission: sieht beim direkten Download des Weekly Oil Bulletin deine IP-Adresse, siehe „Spritpreise“.',
           'Apple und Google (App Stores): eigene Verantwortliche, siehe „App Store und Google Play“.',
@@ -203,7 +221,7 @@ const de = {
         emphasis: true,
         paragraphs: [
           'Du kannst jederzeit aus Gründen, die sich aus deiner besonderen Situation ergeben, Widerspruch gegen eine Verarbeitung einlegen, die wir auf berechtigte Interessen stützen (Art. 6 Abs. 1 lit. f DSGVO). Wir verarbeiten deine Daten dann nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe nachweisen, die deine Interessen überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.',
-          'Auf berechtigte Interessen stützen wir: den Missbrauchsschutz (Rate Limit), die Server-Logs der Website bei Firebase Hosting, den direkten Download des Weekly Oil Bulletin bei der Europäischen Kommission und das Kontaktformular, soweit deine Nachricht nicht die Nutzung der App betrifft.',
+          'Auf berechtigte Interessen stützen wir: den Missbrauchsschutz (Rate Limit), die Server-Logs der Website bei Firebase Hosting, den direkten Download des Weekly Oil Bulletin bei der Europäischen Kommission das Kontaktformular, soweit deine Nachricht nicht die Nutzung der App betrifft, und die Bearbeitung von Feedback aus der App.',
           'Wir betreiben keine Direktwerbung. Deine Daten werden dafür nicht verwendet.',
           'Schreib uns den Widerspruch an privacy@mitlio.de.',
         ],
@@ -223,10 +241,6 @@ const en = {
         heading: 'Contact',
         paragraphs: ['Email: contact@mitlio.de', 'Contact form: mitlio.de/en/contact/'],
       },
-      {
-        heading: 'Responsible for content under § 18 (2) MStV',
-        paragraphs: ['Michael Albrecht, address as above.'],
-      },
     ],
   },
   privacy: {
@@ -236,10 +250,11 @@ const en = {
         items: [
           'The app stores your data on your device. There is no account and there are no ads.',
           'Your IBAN stays encrypted on the device and is never transmitted.',
-          'Our server only provides fuel prices and exchange rates and receives messages from the contact form.',
+          'Our server only provides fuel prices, exchange rates and routes and receives messages from the contact form and feedback from the app.',
           'Your location and crash reports are only used with your consent.',
           'The website sets no cookies and uses no analytics or advertising services.',
           'Website, app and server talk only over encrypted connections (HTTPS/TLS).',
+          'Feedback from the app is optional. We delete screenshots and your email address after ' + enDays(r.feedback_days) + '.',
         ],
       },
       {
@@ -273,6 +288,14 @@ const en = {
         ],
       },
       {
+        heading: 'Calculating a route (app)',
+        paragraphs: [
+          'In the ride and trip forms you can optionally open “Enter start and destination, calculate distance”. Only once you type at least 3 characters does the app send the text (shortly after the last keystroke) to our Edge Function at Supabase, and after you pick, the coordinates of start and destination. The app needs neither your location nor GPS for this.',
+          'Our server forwards the text and coordinates to openrouteservice (HeiGIT gGmbH, Heidelberg, Germany) and, if that service is down, to Geoapify (Geoapify GmbH, Karlsruhe, Germany). Both only see the address of our server, not your IP address and no user ID. An address can be personal data (for example your home address). We store neither text nor coordinates, do not write them to logs and do not cache them. Only the distance ends up in the ride. Saved places (“Home”, “Work”) stay on your device.',
+          'The legal basis is Art. 6(1)(b) GDPR (you trigger the calculation yourself). The feature is optional, you can enter the kilometres by hand. For abuse protection, “Abuse protection (rate limit)” applies. Map and route data: © OpenStreetMap contributors.',
+        ],
+      },
+      {
         heading: 'Abuse protection (rate limit)',
         paragraphs: [
           'To keep anyone from overloading our server we limit the number of requests per device or network. For this we store your IP address only as a hash with a secret salt, never in plain text.',
@@ -301,7 +324,7 @@ const en = {
         heading: 'Server (Supabase)',
         paragraphs: [
           'Our server runs at Supabase (Supabase Pte. Ltd., Singapore) in region eu-central-1 (Frankfurt). Supabase is our processor under a data processing agreement. Because Supabase is based in Singapore, transfers to third countries rely on standard contractual clauses (Art. 46(2)(c) GDPR), which are part of that agreement. Sub-processors are AWS, Cloudflare and Google.',
-          'Today it only serves fuel prices and exchange rates and receives messages from the contact form. There are no accounts, group sync or push notifications yet.',
+          'Today it only serves fuel prices, exchange rates and routes and receives messages from the contact form and feedback from the app. There are no accounts, group sync or push notifications yet.',
           `Supabase’s platform logs (technical records of requests to the server) are kept for ${enDays(r.platform_logs_max_days)} at most. Supabase decides the exact period.`,
         ],
       },
@@ -325,6 +348,16 @@ const en = {
         ],
       },
       {
+        heading: 'Feedback from the app',
+        paragraphs: [
+          'If you write to us via “Settings, Feedback”, you send the type of feedback (problem, idea or question) and your text to our Edge Function at Supabase. Optionally you can include up to three screenshots, an email address (only if you want a reply) and diagnostics (app version, operating system, language). Diagnostics are off by default and you see what is sent beforehand.',
+          'From there the function creates an issue at GitHub (GitHub, Inc., USA, our provider for issue tracking; transfer based on the EU-US Data Privacy Framework or standard contractual clauses). The issue contains your text and, only if you allowed it, app version, operating system and language. It may be publicly readable. So do not put private data in the text, for example no names of others, no IBAN and no address.',
+          `Screenshots and your email address are not in the issue. They are kept in a non-public storage bucket at Supabase (EU, Frankfurt) that only we can read, and are deleted automatically after ${enDays(r.feedback_days)}. Screenshots can show names and amounts. Check them before sending. The text in the GitHub issue is not deleted automatically: we close or delete the issue once we have handled the feedback, and earlier on request.`,
+          'To protect against abuse we store a hash of your IP address with a secret salt and a counter (see “Abuse protection (rate limit)”). The server’s error logs never contain the text, email address or screenshots. We read every piece of feedback ourselves. There is no automated analysis.',
+          'Legal basis: our legitimate interest in handling your feedback and improving the app (Art. 6(1)(f) GDPR), and for the optional details (screenshots, email address, diagnostics) your consent (Art. 6(1)(a) GDPR), which you give by including them and can withdraw at any time. The feature is optional. You can ask for deletion at privacy@mitlio.de.',
+        ],
+      },
+      {
         heading: 'Retention',
         items: [
           'Data on your device: until you delete it or uninstall the app.',
@@ -334,6 +367,7 @@ const en = {
           'Website server logs at Firebase Hosting: processed by Google. According to Google, the IP address is kept there for a few months. We have no access to them and do not evaluate them.',
           'Sending logs at Resend: set by Resend.',
           `Emails and contact form messages: ${enMonths(r.email_months)} after the last message.`,
+          `Feedback from the app: screenshots and email address ${enDays(r.feedback_days)}. The text in the GitHub issue stays until we close or delete the issue.`,
           `Data protection requests and our replies: ${enYears(r.privacy_request_years)}, to prove that we met your rights (accountability, Art. 5(2) GDPR).`,
         ],
       },
@@ -350,6 +384,8 @@ const en = {
           'Resend, Plus Five Five, Inc. (processor): sending contact form messages, see “Contact form”.',
           'Google Ireland Limited (processor): Firebase Hosting of the website, see “Website”.',
           'Functional Software, Inc. (Sentry) (processor): crash reports, only with your consent, see “Crash reports”.',
+          'GitHub, Inc.: issues from app feedback, see “Feedback from the app”.',
+          'HeiGIT gGmbH (openrouteservice), alternatively Geoapify GmbH: receive address text and coordinates without your IP address when a route is calculated in the app, see “Calculating a route (app)”.',
           'Tankerkönig UG (haftungsbeschränkt): receives only the rounded point, no personal data, see “Fuel prices”.',
           'European Commission: sees your IP address when the Weekly Oil Bulletin is downloaded directly, see “Fuel prices”.',
           'Apple and Google (app stores): independent controllers, see “App Store and Google Play”.',
@@ -376,7 +412,7 @@ const en = {
         emphasis: true,
         paragraphs: [
           'You can object at any time, on grounds relating to your particular situation, to processing that we base on legitimate interests (Art. 6(1)(f) GDPR). We then stop processing your data unless we can show compelling legitimate grounds that override your interests, or the processing serves to establish, exercise or defend legal claims.',
-          'We rely on legitimate interests for: abuse protection (rate limit), the website server logs at Firebase Hosting, the direct download of the Weekly Oil Bulletin from the European Commission, and the contact form where your message does not concern using the app.',
+          'We rely on legitimate interests for: abuse protection (rate limit), the website server logs at Firebase Hosting, the direct download of the Weekly Oil Bulletin from the European Commission, the contact form where your message does not concern using the app, and the handling of feedback from the app.',
           'We do no direct marketing. Your data is not used for it.',
           'Send your objection to privacy@mitlio.de.',
         ],
@@ -554,7 +590,7 @@ const syncDe: SyncPrivacy = {
         'Ohne Teilen bleiben deine Daten auf deinem Gerät. Es gibt keine Werbung und kein Konto mit E-Mail-Adresse oder Namen.',
         'Teilst du eine Gruppe oder trittst du einer bei, meldet sich die App anonym an. Die Daten dieser Gruppe (Namen, Ausgaben, Beträge, Fahrten) liegen dann auf unserem Server, damit die anderen Mitglieder sie sehen.',
         'Deine vollständige IBAN, gespeicherte Orte und deine Wahl zu Absturzberichten bleiben auf deinem Gerät.',
-        'Der Server liefert außerdem Spritpreise und Wechselkurse und nimmt Nachrichten aus dem Kontaktformular entgegen.',
+        'Der Server liefert außerdem Spritpreise, Wechselkurse und Strecken und nimmt Nachrichten aus dem Kontaktformular und Feedback aus der App entgegen.',
         ...(s.items ?? []).slice(3),
       ],
     }),
@@ -572,7 +608,7 @@ const syncDe: SyncPrivacy = {
       ...s,
       paragraphs: [
         paragraph(s, 0),
-        'Dort laufen die Abfrage von Spritpreisen und Wechselkursen, die Annahme von Nachrichten aus dem Kontaktformular und, sobald du eine Gruppe teilst, die Speicherung der Gruppendaten, deines anonymen Kontos und der Einladungen (siehe „Geteilte Gruppen (Synchronisierung)“). Supabase verarbeitet diese Inhalte nur in unserem Auftrag.',
+        'Dort laufen die Abfrage von Spritpreisen, Wechselkursen und Strecken, die Annahme von Nachrichten aus dem Kontaktformular und von Feedback aus der App und, sobald du eine Gruppe teilst, die Speicherung der Gruppendaten, deines anonymen Kontos und der Einladungen (siehe „Geteilte Gruppen (Synchronisierung)“). Supabase verarbeitet diese Inhalte nur in unserem Auftrag.',
         paragraph(s, 2),
       ],
     }),
@@ -616,7 +652,7 @@ const syncDe: SyncPrivacy = {
       ...s,
       paragraphs: [
         paragraph(s, 0),
-        'Auf berechtigte Interessen stützen wir: den Missbrauchsschutz (Rate Limit, auch beim Beitritt zu Gruppen mit dem Beitrittsprotokoll), die Server-Logs der Website bei Firebase Hosting, den direkten Download des Weekly Oil Bulletin bei der Europäischen Kommission, das Kontaktformular, soweit deine Nachricht nicht die Nutzung der App betrifft, und die Daten von Personen, die mitlio nicht nutzen und von anderen in eine Gruppe eingetragen wurden.',
+        'Auf berechtigte Interessen stützen wir: den Missbrauchsschutz (Rate Limit, auch beim Beitritt zu Gruppen mit dem Beitrittsprotokoll), die Server-Logs der Website bei Firebase Hosting, den direkten Download des Weekly Oil Bulletin bei der Europäischen Kommission, das Kontaktformular, soweit deine Nachricht nicht die Nutzung der App betrifft, die Bearbeitung von Feedback aus der App und die Daten von Personen, die mitlio nicht nutzen und von anderen in eine Gruppe eingetragen wurden.',
         paragraph(s, 2),
         paragraph(s, 3),
       ],
@@ -634,7 +670,7 @@ const syncEn: SyncPrivacy = {
         'Unless you share, your data stays on your device. There are no ads and no account with an email address or name.',
         'If you share a group or join one, the app signs in anonymously. That group’s data (names, expenses, amounts, rides) is then stored on our server so the other members can see it.',
         'Your full IBAN, saved places and your crash-report choice stay on your device.',
-        'The server also serves fuel prices and exchange rates and receives messages from the contact form.',
+        'The server also serves fuel prices, exchange rates and routes and receives messages from the contact form and feedback from the app.',
         ...(s.items ?? []).slice(3),
       ],
     }),
@@ -652,7 +688,7 @@ const syncEn: SyncPrivacy = {
       ...s,
       paragraphs: [
         paragraph(s, 0),
-        'It serves fuel prices and exchange rates, receives messages from the contact form and, as soon as you share a group, stores the group data, your anonymous account and the invites (see “Shared groups (sync)”). Supabase processes this content only on our behalf.',
+        'It serves fuel prices, exchange rates and routes, receives messages from the contact form and feedback from the app and, as soon as you share a group, stores the group data, your anonymous account and the invites (see “Shared groups (sync)”). Supabase processes this content only on our behalf.',
         paragraph(s, 2),
       ],
     }),
@@ -696,7 +732,7 @@ const syncEn: SyncPrivacy = {
       ...s,
       paragraphs: [
         paragraph(s, 0),
-        'We rely on legitimate interests for: abuse protection (rate limit, also when joining groups, with the join log), the website server logs at Firebase Hosting, the direct download of the Weekly Oil Bulletin from the European Commission, the contact form where your message does not concern use of the app, and the data of people who do not use mitlio and were entered into a group by others.',
+        'We rely on legitimate interests for: abuse protection (rate limit, also when joining groups, with the join log), the website server logs at Firebase Hosting, the direct download of the Weekly Oil Bulletin from the European Commission, the contact form where your message does not concern use of the app, the handling of feedback from the app, and the data of people who do not use mitlio and were entered into a group by others.',
         paragraph(s, 2),
         paragraph(s, 3),
       ],
