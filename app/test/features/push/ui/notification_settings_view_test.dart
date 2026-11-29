@@ -129,6 +129,39 @@ void main() {
       expect(w.remote.prefs['fake-user-1|g1']!.hideAmounts, isTrue);
     });
 
+    testWidgets('payment reminder is off until switched on, then asks N days', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(find.text('Nach 14 Tagen'), findsNothing);
+      await tester.tap(find.text('Zahlungserinnerung'));
+      await tester.pumpAndSettle();
+      expect(w.remote.prefs['fake-user-1|g1']!.paymentReminderDays, 14);
+      expect(find.text('Nach 14 Tagen'), findsOneWidget);
+
+      await tester.tap(find.text('Nach 14 Tagen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nach 30 Tagen').last);
+      await tester.pumpAndSettle();
+      expect(w.remote.prefs['fake-user-1|g1']!.paymentReminderDays, 30);
+
+      await tester.tap(find.text('Zahlungserinnerung').first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Nach '), findsNothing);
+      expect(w.remote.prefs['fake-user-1|g1']!.paymentReminderDays, isNull);
+    });
+
+    testWidgets('a failed reminder save says why and stays off', (
+      tester,
+    ) async {
+      await open(tester);
+      w.remote.offline = true;
+      await tester.tap(find.text('Zahlungserinnerung'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Keine Verbindung'), findsOneWidget);
+      expect(find.text('Nach 14 Tagen'), findsNothing);
+    });
+
     testWidgets('a failed save says why and what to do, and snaps back', (
       tester,
     ) async {

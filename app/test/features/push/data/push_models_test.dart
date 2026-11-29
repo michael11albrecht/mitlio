@@ -91,6 +91,24 @@ void main() {
       expect(p.level, NotificationLevel.all);
       expect(p.quietHours, isNull);
       expect(p.hideAmounts, isFalse);
+      expect(p.paymentReminderDays, isNull);
+    });
+
+    test('the payment reminder is part of copyWith and equality', () {
+      final p = const NotificationPrefs().copyWith(paymentReminderDays: 7);
+      expect(p.paymentReminderDays, 7);
+      expect(p.copyWith(level: NotificationLevel.none).paymentReminderDays, 7);
+      expect(p.copyWith(paymentReminderDays: 30).paymentReminderDays, 30);
+      expect(
+        p.copyWith(clearPaymentReminder: true).paymentReminderDays,
+        isNull,
+      );
+      expect(p == const NotificationPrefs(), isFalse);
+      expect(p, const NotificationPrefs(paymentReminderDays: 7));
+      expect(
+        p.hashCode,
+        const NotificationPrefs(paymentReminderDays: 7).hashCode,
+      );
     });
 
     test('copyWith changes one thing, clears quiet hours on request', () {

@@ -81,7 +81,7 @@ function createStore(maxAttempts: number): NotifyStore {
     loadPrefs: (groupIds) =>
       get(
         `notification_prefs?group_id=${encodeURIComponent(inList(groupIds))}` +
-          `&select=user_id,group_id,level,quiet_hours,hide_amounts`,
+          `&select=user_id,group_id,level,quiet_hours,hide_amounts,payment_reminder_days`,
       ),
     loadTokens: (userIds) =>
       get(

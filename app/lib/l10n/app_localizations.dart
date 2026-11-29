@@ -5046,6 +5046,24 @@ abstract class AppLocalizations {
   /// **'Auf dem Sperrbildschirm steht nur, dass es Neues gibt.'**
   String get notifHideAmountsHint;
 
+  /// No description provided for @notifReminderLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlungserinnerung'**
+  String get notifReminderLabel;
+
+  /// No description provided for @notifReminderHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Erinnert dich, wenn du nach einiger Zeit noch Geld schuldest. Höchstens einmal pro Zeitraum, dreimal hintereinander.'**
+  String get notifReminderHint;
+
+  /// Payment reminder choice: remind me after this many days of an unchanged debt (7, 14 or 30).
+  ///
+  /// In de, this message translates to:
+  /// **'Nach {days} Tagen'**
+  String notifReminderAfterDays(int days);
+
   /// No description provided for @notifNotShared.
   ///
   /// In de, this message translates to:
@@ -5093,6 +5111,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{name} ist „{group}“ beigetreten'**
   String pushLocMemberJoined(String name, String group);
+
+  /// Push notification body (FCM loc-key). Also generated into Android strings and iOS Localizable.strings by make push-strings; arguments are in this order.
+  ///
+  /// In de, this message translates to:
+  /// **'Du schuldest noch {amount} in „{group}“.'**
+  String pushLocPaymentReminder(String amount, String group);
 
   /// Push notification body (FCM loc-key). Also generated into Android strings and iOS Localizable.strings by make push-strings; arguments are in this order.
   ///
