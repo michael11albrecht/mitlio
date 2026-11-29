@@ -22,6 +22,7 @@ export 'src/receipt/parse_receipt.dart';
 export 'src/receipt/receipt_draft.dart';
 export 'src/recurring/recurrence_error.dart';
 export 'src/recurring/recurrence_rule.dart';
+export 'src/reminders/payment_reminder.dart';
 export 'src/rides/car_catalog.dart';
 export 'src/rides/ride.dart';
 export 'src/rides/ride_aggregate.dart';

@@ -6,4 +6,5 @@
 "push_generic" = "Neues in „%1$@“";
 "push_group_updates" = "%1$@ Änderungen in „%2$@“";
 "push_member_joined" = "%1$@ ist „%2$@“ beigetreten";
+"push_payment_reminder" = "Du schuldest noch %1$@ in „%2$@“.";
 "push_settlement_added" = "%1$@ hat eine Zahlung eingetragen · %2$@";

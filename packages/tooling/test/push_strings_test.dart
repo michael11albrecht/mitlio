@@ -17,6 +17,7 @@ String _arb({
     'pushLocExpenseDeleted': ['actor', 'title'],
     'pushLocSettlementAdded': ['actor', 'amount'],
     'pushLocMemberJoined': ['name', 'group'],
+    'pushLocPaymentReminder': ['amount', 'group'],
     'pushLocExpensesAdded': ['actor', 'count', 'group'],
     'pushLocGroupUpdates': ['count', 'group'],
     'pushLocGeneric': ['group'],

@@ -2005,6 +2005,17 @@
   "notifQuietHoursTo": "Bis",
   "notifHideAmountsLabel": "Beträge ausblenden",
   "notifHideAmountsHint": "Auf dem Sperrbildschirm steht nur, dass es Neues gibt.",
+  "notifReminderLabel": "Zahlungserinnerung",
+  "notifReminderHint": "Erinnert dich, wenn du nach einiger Zeit noch Geld schuldest. Höchstens einmal pro Zeitraum, dreimal hintereinander.",
+  "notifReminderAfterDays": "Nach {days} Tagen",
+  "@notifReminderAfterDays": {
+    "description": "Payment reminder choice: remind me after this many days of an unchanged debt (7, 14 or 30).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "notifNotShared": "Benachrichtigungen gibt es nur für geteilte Gruppen. Teile die Gruppe zuerst.",
   "notifEnable": "Benachrichtigungen einschalten",
   "notifLoading": "Einstellungen werden geladen",
@@ -2067,6 +2078,18 @@
     "description": "Push notification body (FCM loc-key). Also generated into Android strings and iOS Localizable.strings by make push-strings; arguments are in this order.",
     "placeholders": {
       "name": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "pushLocPaymentReminder": "Du schuldest noch {amount} in „{group}“.",
+  "@pushLocPaymentReminder": {
+    "description": "Push notification body (FCM loc-key). Also generated into Android strings and iOS Localizable.strings by make push-strings; arguments are in this order.",
+    "placeholders": {
+      "amount": {
         "type": "String"
       },
       "group": {

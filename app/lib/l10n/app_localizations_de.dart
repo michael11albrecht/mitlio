@@ -3044,6 +3044,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auf dem Sperrbildschirm steht nur, dass es Neues gibt.';
 
   @override
+  String get notifReminderLabel => 'Zahlungserinnerung';
+
+  @override
+  String get notifReminderHint =>
+      'Erinnert dich, wenn du nach einiger Zeit noch Geld schuldest. Höchstens einmal pro Zeitraum, dreimal hintereinander.';
+
+  @override
+  String notifReminderAfterDays(int days) {
+    return 'Nach $days Tagen';
+  }
+
+  @override
   String get notifNotShared =>
       'Benachrichtigungen gibt es nur für geteilte Gruppen. Teile die Gruppe zuerst.';
 
@@ -3076,6 +3088,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String pushLocMemberJoined(String name, String group) {
     return '$name ist „$group“ beigetreten';
+  }
+
+  @override
+  String pushLocPaymentReminder(String amount, String group) {
+    return 'Du schuldest noch $amount in „$group“.';
   }
 
   @override
