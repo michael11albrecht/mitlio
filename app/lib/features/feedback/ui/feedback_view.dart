@@ -61,6 +61,12 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(feedbackViewModelProvider);
     final vm = ref.read(feedbackViewModelProvider.notifier);
+    // A draft set through the ViewModel (DebugDrive, reset) shows in the
+    // fields. Typing already matches, so this never moves the cursor.
+    ref.listen(feedbackViewModelProvider, (_, next) {
+      if (_message.text != next.message) _message.text = next.message;
+      if (_email.text != next.email) _email.text = next.email;
+    });
     return Scaffold(
       appBar: AppBar(title: Text(l10n.feedbackTitle)),
       body: state.status == FeedbackStatus.sent
@@ -137,7 +143,8 @@ class _Form extends ConsumerWidget {
                 keyboardType: TextInputType.multiline,
                 decoration: InputDecoration(
                   labelText: l10n.feedbackMessageLabel,
-                  helperText: state.messageValid
+                  // No nagging on the untouched form: only once typed.
+                  helperText: state.messageValid || state.message.isEmpty
                       ? null
                       : l10n.feedbackMessageHelper,
                   alignLabelWithHint: true,

@@ -67,9 +67,12 @@ class SettingsView extends ConsumerWidget {
               onTap: () => unawaited(showTipJarSheet(context)),
             ),
           const SizedBox(height: Spacing.md),
-          Text(
-            l10n.privacySection,
-            style: Theme.of(context).textTheme.titleSmall,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
+            child: Text(
+              l10n.privacySection,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Spacing.md),

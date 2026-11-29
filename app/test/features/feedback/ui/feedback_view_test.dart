@@ -121,6 +121,36 @@ void main() {
     expect(find.text('Danke, wir lesen jede Nachricht.'), findsOneWidget);
   });
 
+  testWidgets('the min-length hint waits for the first keystroke', (
+    tester,
+  ) async {
+    await _open(tester);
+    await _openForm(tester);
+    expect(find.text('Mindestens 10 Zeichen.'), findsNothing);
+    await tester.enterText(find.byType(TextField).first, 'kurz');
+    await tester.pump();
+    expect(find.text('Mindestens 10 Zeichen.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'Lang genug, ja.');
+    await tester.pump();
+    expect(find.text('Mindestens 10 Zeichen.'), findsNothing);
+  });
+
+  testWidgets('a draft set through the view model shows in the fields', (
+    tester,
+  ) async {
+    final (c, _, _) = await _open(tester);
+    await _openForm(tester);
+    c.read(feedbackViewModelProvider.notifier)
+      ..setMessage('Programmatisch gesetzter Text.')
+      ..setEmail('mia@example.org');
+    await tester.pump();
+    expect(find.text('Programmatisch gesetzter Text.'), findsOneWidget);
+    expect(find.text('mia@example.org'), findsOneWidget);
+    c.read(feedbackViewModelProvider.notifier).reset();
+    await tester.pump();
+    expect(find.text('Programmatisch gesetzter Text.'), findsNothing);
+  });
+
   testWidgets('screenshots and the app info preview', (tester) async {
     final (c, _, _) = await _open(tester);
     await _openForm(tester);
