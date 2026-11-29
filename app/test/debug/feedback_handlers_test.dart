@@ -7,6 +7,7 @@ import 'package:mitlio/debug/fakes/fake_feedback_service.dart';
 import 'package:mitlio/debug/handlers/feedback.dart';
 import 'package:mitlio/features/feedback/data/feedback_models.dart';
 import 'package:mitlio/features/feedback/data/feedback_providers.dart';
+import 'package:mitlio/features/feedback/data/services/feedback_service.dart';
 
 import '../features/feedback/ui/feedback_fixtures.dart';
 
@@ -112,5 +113,64 @@ void main() {
       await h['feedback.addScreenshot']!({});
     }
     expect((await h['feedback.addScreenshot']!({}))['screenshots'], 3);
+  });
+
+  test('setBackend switches availability and failures', () async {
+    var r = await h['feedback.setBackend']!({'availability': 'unavailable'});
+    expect(r['availability'], 'unavailable');
+    expect(service.availabilityResult, FeedbackAvailability.unavailable);
+    r = await h['feedback.setBackend']!({'availability': 'available'});
+    expect(service.availabilityResult, FeedbackAvailability.available);
+
+    r = await h['feedback.setBackend']!({
+      'fail': 'rate_limited',
+      'retryMinutes': '7',
+    });
+    expect(r['fail'], 'rate_limited');
+    expect(service.failWith, const FeedbackRateLimited(Duration(minutes: 7)));
+    for (final (name, error) in <(String, FeedbackError)>[
+      ('offline', const FeedbackOffline()),
+      ('server_down', const FeedbackServerDown()),
+      ('unavailable', const FeedbackUnavailable()),
+    ]) {
+      await h['feedback.setBackend']!({'fail': name});
+      expect(service.failWith, error);
+    }
+    r = await h['feedback.setBackend']!({'fail': 'none'});
+    expect(service.failWith, isNull);
+    expect(r['fail'], 'none');
+  });
+
+  test('setBackend refuses bad input and a real backend', () async {
+    expect(
+      (await h['feedback.setBackend']!({'availability': 'x'}))['error'],
+      'invalid_params',
+    );
+    expect(
+      (await h['feedback.setBackend']!({'fail': 'x'}))['error'],
+      'invalid_params',
+    );
+    expect(
+      (await h['feedback.setBackend']!({
+        'fail': 'rate_limited',
+        'retryMinutes': 'x',
+      }))['error'],
+      'invalid_params',
+    );
+    expect((await h['feedback.setBackend']!({}))['error'], 'invalid_params');
+    final real = ProviderContainer(
+      overrides: [
+        feedbackServiceProvider.overrideWithValue(
+          const UnavailableFeedbackService(),
+        ),
+      ],
+    );
+    addTearDown(real.dispose);
+    expect(
+      (await feedbackDriveHandlers(real)['feedback.setBackend']!({
+        'fail': 'offline',
+      }))['error'],
+      'conflict',
+    );
   });
 }

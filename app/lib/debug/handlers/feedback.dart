@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mitlio/debug/drive_types.dart';
+import 'package:mitlio/debug/fakes/fake_feedback_service.dart';
 import 'package:mitlio/features/feedback/data/feedback_providers.dart';
 import 'package:mitlio/features/feedback/ui/feedback_view_model.dart';
 import 'package:mitlio_domain/mitlio_domain.dart';
@@ -32,6 +33,7 @@ Map<String, DriveHandler> feedbackDriveHandlers(ProviderContainer c) {
               .name,
     },
     'feedback.state': (_) async => state(),
+    'feedback.setBackend': (p) async => _setBackend(c, p),
     'feedback.draft': (p) async {
       final type = p['type'];
       if (type != null) {
@@ -96,3 +98,55 @@ DriveResult _driveError(FeedbackError error) => {
   },
   'message': error.toString(),
 };
+
+/// `feedback.setBackend`: steers the fake backend of debug builds
+/// (`availability`: available, unavailable, unknown; `fail`: none,
+/// rate_limited with `retryMinutes`, offline, server_down, unavailable,
+/// rejected). Refused with `conflict` when a real backend is configured.
+DriveResult _setBackend(ProviderContainer c, Map<String, String> p) {
+  final service = c.read(feedbackServiceProvider);
+  final availability = p['availability'];
+  final fail = p['fail'];
+  if (availability == null && fail == null) {
+    return invalidParams('give availability and/or fail');
+  }
+  final parsed = availability == null
+      ? null
+      : FeedbackAvailability.values.asNameMap()[availability];
+  if (availability != null && parsed == null) {
+    return invalidParams('unknown availability: $availability');
+  }
+  final minutes = int.tryParse(p['retryMinutes'] ?? '');
+  if (p['retryMinutes'] != null && minutes == null) {
+    return invalidParams('retryMinutes must be an integer');
+  }
+  final errors = <String, FeedbackError?>{
+    'none': null,
+    'rate_limited': FeedbackRateLimited(
+      minutes == null ? null : Duration(minutes: minutes),
+    ),
+    'offline': const FeedbackOffline(),
+    'server_down': const FeedbackServerDown(),
+    'unavailable': const FeedbackUnavailable(),
+    'rejected': const FeedbackRejected('invalid'),
+  };
+  if (fail != null && !errors.containsKey(fail)) {
+    return invalidParams('unknown fail: $fail');
+  }
+  if (service is! FakeFeedbackService) {
+    return {
+      'error': 'conflict',
+      'message': 'a real feedback backend is configured',
+    };
+  }
+  if (parsed != null) {
+    service.availabilityResult = parsed;
+    // The Settings row watches this probe; ask again.
+    c.invalidate(feedbackAvailabilityProvider);
+  }
+  if (fail != null) service.failWith = errors[fail];
+  return {
+    'availability': service.availabilityResult.name,
+    'fail': fail ?? (service.failWith == null ? 'none' : 'set'),
+  };
+}
