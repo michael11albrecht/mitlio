@@ -22,6 +22,7 @@ const pushLocKeys = <String, int>{
   'push_settlement_added': 2,
   'push_member_joined': 2,
   'push_payment_reminder': 2,
+  'push_weekly_digest': 3,
   'push_expenses_added': 3,
   'push_group_updates': 2,
   'push_generic': 1,

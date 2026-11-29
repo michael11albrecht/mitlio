@@ -49,6 +49,8 @@ final class NotificationSettingsReady extends NotificationSettingsState {
   NotificationLevel get level => prefs.level;
   bool get hideAmounts => prefs.hideAmounts;
 
+  bool get weeklyDigest => prefs.weeklyDigest;
+
   bool get paymentReminderOn => prefs.paymentReminderDays != null;
 
   /// One of `reminderDayChoices`, null while the payment reminder is off.
@@ -78,7 +80,8 @@ final class NotificationSettingsReady extends NotificationSettingsState {
 }
 
 /// Per-group notification settings: level (all / only mine / none), quiet
-/// hours, hide amounts (P6b-T08), payment reminder (P9-T04, off by default).
+/// hours, hide amounts (P6b-T08), payment reminder (P9-T04) and weekly
+/// digest (P9-T05), both off by default.
 /// Every change is saved at once (no save button); when saving fails the
 /// screen goes back to what the server has and the command returns the error,
 /// which the view shows. DebugDrive and tests call the same commands.
@@ -143,6 +146,10 @@ class NotificationSettingsViewModel
     if (!reminderDayChoices.contains(days)) return null;
     return _change((p) => p.copyWith(paymentReminderDays: days));
   }
+
+  /// Weekly digest on or off (off by default).
+  Future<PushError?> setWeeklyDigest({required bool on}) =>
+      _change((p) => p.copyWith(weeklyDigest: on));
 
   /// Switches quiet hours on (with the defaults) or off.
   Future<PushError?> setQuietHoursOn({required bool on}) => _change(

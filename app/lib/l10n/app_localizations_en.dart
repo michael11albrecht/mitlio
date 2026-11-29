@@ -3040,6 +3040,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notifDigestLabel => 'Weekly summary';
+
+  @override
+  String get notifDigestHint =>
+      'A short summary of the week, on Sundays. Only if there were new expenses.';
+
+  @override
   String get notifNotShared =>
       'Notifications exist only for shared groups. Share the group first.';
 
@@ -3077,6 +3084,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String pushLocPaymentReminder(String amount, String group) {
     return 'You still owe $amount in “$group”.';
+  }
+
+  @override
+  String pushLocWeeklyDigest(String count, String amount, String group) {
+    return 'This week in “$group”: $count expenses · $amount';
   }
 
   @override
