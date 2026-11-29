@@ -202,6 +202,7 @@ void main() {
             },
             'hide_amounts': true,
             'payment_reminder_days': 14,
+            'weekly_digest': true,
           },
         ]),
       );
@@ -217,6 +218,7 @@ void main() {
           ),
           hideAmounts: true,
           paymentReminderDays: 14,
+          weeklyDigest: true,
         ),
       );
     });
@@ -270,6 +272,7 @@ void main() {
           ),
           hideAmounts: true,
           paymentReminderDays: 7,
+          weeklyDigest: true,
         ),
         updatedAt: DateTime.utc(2026, 11, 21, 10),
       );
@@ -289,6 +292,7 @@ void main() {
         },
         'hide_amounts': true,
         'payment_reminder_days': 7,
+        'weekly_digest': true,
         'updated_at': '2026-11-21T10:00:00.000Z',
       });
     });

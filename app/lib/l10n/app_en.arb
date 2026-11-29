@@ -1495,6 +1495,8 @@
       }
     }
   },
+  "notifDigestLabel": "Weekly summary",
+  "notifDigestHint": "A short summary of the week, on Sundays. Only if there were new expenses.",
   "notifNotShared": "Notifications exist only for shared groups. Share the group first.",
   "notifEnable": "Turn on notifications",
   "notifLoading": "Loading settings",
@@ -1568,6 +1570,21 @@
   "@pushLocPaymentReminder": {
     "description": "Push notification body (FCM loc-key). Also generated into Android strings and iOS Localizable.strings by make push-strings; arguments are in this order.",
     "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "pushLocWeeklyDigest": "This week in “{group}”: {count} expenses · {amount}",
+  "@pushLocWeeklyDigest": {
+    "description": "Push notification body (FCM loc-key). Also generated into Android strings and iOS Localizable.strings by make push-strings; arguments are in this order.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
       "amount": {
         "type": "String"
       },

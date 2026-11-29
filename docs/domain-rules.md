@@ -570,6 +570,34 @@ App side: the group's notification settings (`app/lib/features/push/`) have a "Z
 device), so the text names the group and the amount, not the creditor. "Hide amounts" sends the generic body.
 Quiet hours apply.
 
+## Weekly digest (P9-T05)
+
+`summarizeWeek` (`packages/domain/lib/src/digest/weekly_digest.dart`) is the pure rule behind the opt-in weekly group
+push "This week in 'Italy trip': 5 expenses, 123,40 EUR". Opt-in per user and group (`notification_prefs.weekly_digest`,
+default false). The server job (migration 0023, `enqueue_weekly_digests`) implements the same rules in SQL;
+`supabase/tests/database/weekly_digests.sql` repeats the table.
+
+Inputs: the live expenses of the group as `DigestEntry(createdAt, amountCents)` (amount in the group currency;
+deleted expenses and settlements are not passed) and `now`. The window is the 7 days before `now`: `now - 7 days <
+createdAt <= now` (start exclusive, end inclusive). Result: `count` and `totalCents` (sum of the amounts, `int` cents).
+`shouldSend` is `count > 0`: **no empty digests**. Negative amounts throw `ArgumentError`.
+
+<!-- examples:weekly_digest -->
+```json
+[
+  {"name": "no expenses", "now": "2026-01-11T17:00:00Z", "entries": [], "count": 0, "total": 0, "send": false},
+  {"name": "two in the window", "now": "2026-01-11T17:00:00Z", "entries": [{"at": "2026-01-05T10:00:00Z", "cents": 4200}, {"at": "2026-01-10T09:00:00Z", "cents": 1234}], "count": 2, "total": 5434, "send": true},
+  {"name": "older than 7 days is left out", "now": "2026-01-11T17:00:00Z", "entries": [{"at": "2026-01-04T16:59:59Z", "cents": 999}, {"at": "2026-01-10T09:00:00Z", "cents": 100}], "count": 1, "total": 100, "send": true},
+  {"name": "window start is exclusive", "now": "2026-01-11T17:00:00Z", "entries": [{"at": "2026-01-04T17:00:00Z", "cents": 500}], "count": 0, "total": 0, "send": false},
+  {"name": "window end is inclusive", "now": "2026-01-11T17:00:00Z", "entries": [{"at": "2026-01-11T17:00:00Z", "cents": 500}], "count": 1, "total": 500, "send": true},
+  {"name": "future entries are left out", "now": "2026-01-11T17:00:00Z", "entries": [{"at": "2026-01-11T17:00:01Z", "cents": 500}], "count": 0, "total": 0, "send": false}
+]
+```
+
+App side: a "Wochenübersicht" switch in the group's notification settings, off by default. The push text is the loc-key
+`push_weekly_digest` (ARB `pushLocWeeklyDigest`: count, amount, group); "hide amounts" sends the generic body, quiet
+hours apply. Sent Sundays at 17:00 UTC (conservative default, evening in Germany).
+
 ## Car catalog (P9-T09)
 
 The vehicle form suggests cars from a bundled catalog built offline from the EEA CO2 monitoring data

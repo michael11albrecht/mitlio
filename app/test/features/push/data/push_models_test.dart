@@ -92,6 +92,17 @@ void main() {
       expect(p.quietHours, isNull);
       expect(p.hideAmounts, isFalse);
       expect(p.paymentReminderDays, isNull);
+      expect(p.weeklyDigest, isFalse);
+    });
+
+    test('the weekly digest is part of copyWith and equality', () {
+      final p = const NotificationPrefs().copyWith(weeklyDigest: true);
+      expect(p.weeklyDigest, isTrue);
+      expect(p.copyWith(level: NotificationLevel.none).weeklyDigest, isTrue);
+      expect(p.copyWith(weeklyDigest: false).weeklyDigest, isFalse);
+      expect(p == const NotificationPrefs(), isFalse);
+      expect(p, const NotificationPrefs(weeklyDigest: true));
+      expect(p.hashCode, const NotificationPrefs(weeklyDigest: true).hashCode);
     });
 
     test('the payment reminder is part of copyWith and equality', () {

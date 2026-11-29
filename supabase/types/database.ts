@@ -646,6 +646,7 @@ export type Database = {
           reminders_sent: number
           updated_at: string
           user_id: string
+          weekly_digest: boolean
         }
         ComputedFields: never
         Insert: {
@@ -658,6 +659,7 @@ export type Database = {
           reminders_sent?: number
           updated_at?: string
           user_id: string
+          weekly_digest?: boolean
         }
         Update: {
           group_id?: string
@@ -669,6 +671,7 @@ export type Database = {
           reminders_sent?: number
           updated_at?: string
           user_id?: string
+          weekly_digest?: boolean
         }
         Relationships: [
           {
@@ -1046,6 +1049,7 @@ export type Database = {
         Returns: undefined
       }
       enqueue_payment_reminders: { Args: { p_now?: string }; Returns: number }
+      enqueue_weekly_digests: { Args: { p_now?: string }; Returns: number }
       invoke_notify: { Args: Record<PropertyKey, never>; Returns: undefined }
       is_group_member: { Args: { gid: string }; Returns: boolean }
       join_group: {

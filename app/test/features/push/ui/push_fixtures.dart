@@ -110,7 +110,7 @@ final notificationSettingsStates = <(String, NotificationSettingsState)>[
   (
     'reminder_on',
     const NotificationSettingsReady(
-      prefs: NotificationPrefs(paymentReminderDays: 14),
+      prefs: NotificationPrefs(paymentReminderDays: 14, weeklyDigest: true),
       pushAvailable: true,
       permission: PushPermission.granted,
     ),

@@ -5064,6 +5064,18 @@ abstract class AppLocalizations {
   /// **'Nach {days} Tagen'**
   String notifReminderAfterDays(int days);
 
+  /// No description provided for @notifDigestLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Wochenübersicht'**
+  String get notifDigestLabel;
+
+  /// No description provided for @notifDigestHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Eine kurze Zusammenfassung der Woche, sonntags. Nur wenn es neue Ausgaben gab.'**
+  String get notifDigestHint;
+
   /// No description provided for @notifNotShared.
   ///
   /// In de, this message translates to:
@@ -5117,6 +5129,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Du schuldest noch {amount} in „{group}“.'**
   String pushLocPaymentReminder(String amount, String group);
+
+  /// Push notification body (FCM loc-key). Also generated into Android strings and iOS Localizable.strings by make push-strings; arguments are in this order.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Woche in „{group}“: {count} Ausgaben · {amount}'**
+  String pushLocWeeklyDigest(String count, String amount, String group);
 
   /// Push notification body (FCM loc-key). Also generated into Android strings and iOS Localizable.strings by make push-strings; arguments are in this order.
   ///

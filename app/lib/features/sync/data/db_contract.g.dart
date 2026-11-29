@@ -214,6 +214,7 @@ abstract final class DbNotificationPrefsCols {
   static const remindersSent = 'reminders_sent';
   static const updatedAt = 'updated_at';
   static const userId = 'user_id';
+  static const weeklyDigest = 'weekly_digest';
 }
 
 /// Column names of `rate_limits`.
@@ -443,6 +444,7 @@ const dbContract = <String, Map<String, DbColumn>>{
     'reminders_sent': DbColumn(DbColumnType.number, nullable: false),
     'updated_at': DbColumn(DbColumnType.string, nullable: false),
     'user_id': DbColumn(DbColumnType.string, nullable: false),
+    'weekly_digest': DbColumn(DbColumnType.boolean, nullable: false),
   },
   'rate_limits': {
     'key_hash': DbColumn(DbColumnType.string, nullable: false),

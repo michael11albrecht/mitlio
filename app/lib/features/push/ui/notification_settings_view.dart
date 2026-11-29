@@ -229,6 +229,13 @@ class _Ready extends StatelessWidget {
             ),
           ),
         SwitchListTile(
+          title: Text(l10n.notifDigestLabel),
+          subtitle: Text(l10n.notifDigestHint),
+          value: state.weeklyDigest,
+          onChanged: (on) =>
+              unawaited(_run(context, () => vm.setWeeklyDigest(on: on))),
+        ),
+        SwitchListTile(
           title: Text(l10n.notifHideAmountsLabel),
           subtitle: Text(l10n.notifHideAmountsHint),
           value: state.hideAmounts,
