@@ -49,3 +49,26 @@ The sum is not used afterwards.
 Why equivalent: `counter` is always the counter of an existing `Hlc`, or the max
 of two, and the `Hlc` constructor rejects values above `maxCounter`. So
 `counter > maxCounter` is unreachable.
+
+## Regex alternatives subsumed by an earlier alternative (2 mutants)
+
+`receipt/parse_receipt.dart` (#303):
+
+- `_strongKw` `grand total` becomes `!(grand total)`.
+- `_cardKw` `ec-karte` becomes `!(ec-karte)`.
+
+Why equivalent: both patterns are only used with `hasMatch`, and a shorter
+alternative already matches every input the removed one did (`total`, and `ec`
+followed by a word boundary before `-`). Removing the longer alternative cannot
+change whether a row matches.
+
+## Receipt confidence gate `>=` vs `>` (1 mutant)
+
+`receipt/parse_receipt.dart:186`: `confidence >= receiptMinConfidence` becomes `>`.
+
+Why equivalent: `receiptMinConfidence` is 50 and no code path can produce exactly
+50. Strong totals are 85 with adjustments of -25 (distinct strong amounts), +10
+(weak match), +5 (items sum to total) and -25 (a line item above the total; it
+cannot combine with +5). That gives 35, 45, 60, 65, 70, 75, 85, 90, 95, 100 and
+never 50. Weak totals are 60 or 70, or 35/45 after the -25. The other 12
+survivors of #303 are killed by tests in `parse_receipt_test.dart`.

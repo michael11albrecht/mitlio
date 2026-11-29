@@ -651,6 +651,88 @@ void main() {
     });
   });
 
+  group('mutation regressions (#303)', () {
+    ReceiptLine z(String t, double left, double top, double bottom) =>
+        ReceiptLine(
+          t,
+          box: ReceiptBox(
+            left: left,
+            top: top,
+            right: left + 0.3,
+            bottom: bottom,
+          ),
+        );
+
+    // Joined row "SUMME 10,00 12,00" yields 12,00; separate rows would
+    // yield 10,00.
+    test('row join includes a line whose centre is exactly the anchor top', () {
+      final d = parseReceipt([
+        z('SUMME 10,00', 0, 0.5, 0.5),
+        z('12,00', 0.5, 0.5, 0.5),
+      ]);
+      expect(d.totalCents.value, 1200);
+    });
+
+    test(
+      'row join includes a line whose centre is exactly the anchor bottom',
+      () {
+        final d = parseReceipt([
+          z('SUMME 10,00', 0, 0.4, 0.5),
+          z('12,00', 0.5, 0.5, 0.5),
+        ]);
+        expect(d.totalCents.value, 1200);
+      },
+    );
+
+    // A row above the keyword that must be ignored as a line item: otherwise
+    // its 20,00 exceeds the total and lowers the confidence.
+    for (final excluded in [
+      'Teilsumme 20,00',
+      'Net 20,00',
+      'Given 20,00',
+    ]) {
+      test('"$excluded" is excluded from the line items', () {
+        expect(
+          parse([excluded, 'SUMME 10,00']).totalCents,
+          const ReceiptField(1000, 85),
+        );
+      });
+    }
+
+    test('"sub total" is not a total', () {
+      expect(
+        parse(['Sub Total 20,00', 'Total 25,00']).totalCents,
+        const ReceiptField(2500, 85),
+      );
+    });
+
+    test('amount-only row below a keyword may contain a plus sign', () {
+      expect(total(['SUMME', '+ 12,00']), 1200);
+    });
+
+    test('card keywords need a word boundary', () {
+      expect(total(['ECKARTE 12,00']), isNull);
+      expect(total(['ECCASH 12,00']), isNull);
+    });
+
+    test('"dmdrogerie" is not the dm chain', () {
+      final d = parse(['DMDROGERIE MARKT']);
+      expect(d.merchant, const ReceiptField('DMDROGERIE MARKT', 60));
+      expect(d.category.isEmpty, isTrue);
+    });
+
+    test('"Beleg" rows are noise, not the merchant', () {
+      expect(
+        parse(['Beleg Kasse', 'Muster Laden']).merchant.value,
+        'Muster Laden',
+      );
+    });
+
+    test('a merchant name may have exactly three letters', () {
+      expect(parse(['ABC']).merchant.value, 'ABC');
+    });
+  });
+
   group('robustness', () {
     test('empty input and blank lines', () {
       expect(parseReceipt(const []), const ReceiptDraft());
