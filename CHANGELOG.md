@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.0](https://github.com/michael11albrecht/mitlio/compare/mitlio-v0.6.0...mitlio-v0.7.0) (2026-12-09)
+
+
+### Features
+
+* **app:** ReceiptOcrService, ReceiptScanner, fakes and ReceiptScanService (P9r-T04, [#304](https://github.com/michael11albrecht/mitlio/issues/304)) ([#309](https://github.com/michael11albrecht/mitlio/issues/309)) ([3b40bcf](https://github.com/michael11albrecht/mitlio/commit/3b40bcf59eff70e49b7d91d429d20613252a5f05))
+* opt-in payment reminders (P9-T04) ([#313](https://github.com/michael11albrecht/mitlio/issues/313)) ([fe0858d](https://github.com/michael11albrecht/mitlio/commit/fe0858d66a73c3f8212ca9766509ede494587dd1))
+
+
+### Bug Fixes
+
+* **app:** feedback drive sync, setBackend, hint after typing, privacy heading ([#286](https://github.com/michael11albrecht/mitlio/issues/286) [#287](https://github.com/michael11albrecht/mitlio/issues/287) [#288](https://github.com/michael11albrecht/mitlio/issues/288) [#290](https://github.com/michael11albrecht/mitlio/issues/290)) ([#311](https://github.com/michael11albrecht/mitlio/issues/311)) ([6ea1529](https://github.com/michael11albrecht/mitlio/commit/6ea15296946446aa678d5a16aa2040a06f28018d))
+
 ## [0.6.0](https://github.com/michael11albrecht/mitlio/compare/mitlio-v0.5.0...mitlio-v0.6.0) (2026-11-29)
 
 
