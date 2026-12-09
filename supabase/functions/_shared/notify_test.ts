@@ -483,6 +483,8 @@ Deno.test("LOC_KEYS covers every key buildMessages can emit", () => {
     "expense_deleted",
     "settlement_added",
     "member_joined",
+    "payment_reminder",
+    "weekly_digest",
   ];
   for (const k of kinds) {
     const [m] = buildMessages([batchOf(BEN, [ev({}, k)])], [android(BEN)], []);
@@ -497,4 +499,236 @@ Deno.test("LOC_KEYS covers every key buildMessages can emit", () => {
   ]);
   emitted.add(androidBody(h).body_loc_key);
   assertEquals([...emitted].sort(), [...LOC_KEYS].sort());
+});
+
+// --- payment reminders (P9-T04) ----------------------------------------------------------------
+
+const reminder = (target: string, over: Partial<OutboxEvent> = {}): OutboxEvent =>
+  ev({
+    actor_user_id: null,
+    entity_id: G,
+    payload: {
+      group_name: "Italy trip",
+      amount_cents: 2300,
+      currency: "EUR",
+      target_user_id: target,
+    },
+    ...over,
+  }, "payment_reminder");
+
+const optedIn = (user_id: string, over: Partial<Pref> = {}): Pref =>
+  pref(user_id, { payment_reminder_days: 14, ...over });
+
+Deno.test("resolveRecipients: a reminder goes to the addressed, opted-in member only", () => {
+  const prefs = [optedIn(BEN), optedIn(CARA)];
+  assertEquals(resolveRecipients(reminder(BEN), members, prefs, NOW), [BEN]);
+});
+
+Deno.test("resolveRecipients: a reminder needs the opt-in to still be on", () => {
+  assertEquals(resolveRecipients(reminder(BEN), members, [], NOW), []);
+  assertEquals(resolveRecipients(reminder(BEN), members, [pref(BEN)], NOW), []);
+  assertEquals(
+    resolveRecipients(reminder(BEN), members, [pref(BEN, { payment_reminder_days: null })], NOW),
+    [],
+  );
+});
+
+Deno.test("resolveRecipients: a reminder ignores the change level, even none", () => {
+  assertEquals(
+    resolveRecipients(reminder(BEN), members, [optedIn(BEN, { level: "none" })], NOW),
+    [BEN],
+  );
+  assertEquals(
+    resolveRecipients(reminder(BEN), members, [optedIn(BEN, { level: "mine" })], NOW),
+    [BEN],
+  );
+});
+
+Deno.test("resolveRecipients: quiet hours silence a reminder", () => {
+  const quiet: QuietHours = { start: "11:00", end: "13:00", utc_offset_minutes: 0 };
+  assertEquals(
+    resolveRecipients(reminder(BEN), members, [optedIn(BEN, { quiet_hours: quiet })], NOW),
+    [],
+  );
+});
+
+Deno.test("resolveRecipients: a reminder for someone outside the group goes nowhere", () => {
+  assertEquals(resolveRecipients(reminder("u-zed"), members, [optedIn("u-zed")], NOW), []);
+  assertEquals(resolveRecipients(reminder(undefined as unknown as string), members, [], NOW), []);
+});
+
+Deno.test("coalesce: a reminder is never folded into the change messages", () => {
+  const change = ev({ created_at: "2026-11-20T11:00:00Z" });
+  const r = reminder(BEN, { created_at: "2026-11-20T11:00:01Z" });
+  const batches = coalesce([{ user_id: BEN, event: change }, { user_id: BEN, event: r }]);
+  assertEquals(batches.length, 2);
+  assertEquals(batches.map((b) => b.events.map((e) => e.event)), [["expense_added"], [
+    "payment_reminder",
+  ]]);
+});
+
+Deno.test("coalesce: two reminders of one group in a window stay a reminder", () => {
+  const batches = coalesce([
+    { user_id: BEN, event: reminder(BEN) },
+    { user_id: BEN, event: reminder(BEN) },
+  ]);
+  assertEquals(batches.length, 1);
+  assertEquals(batches[0].events.map((e) => e.event), ["payment_reminder"]);
+});
+
+Deno.test("buildMessages: a reminder names the amount and the group, German amount on iOS", () => {
+  const [a, i] = buildMessages(
+    [batchOf(BEN, [reminder(BEN)])],
+    [android(BEN, "en-US"), ios(BEN, "de-DE")],
+    [optedIn(BEN)],
+  );
+  assertEquals(androidBody(a).body_loc_key, "push_payment_reminder");
+  assertEquals(androidBody(a).body_loc_args, [formatAmount(2300, "EUR", "en-US"), "Italy trip"]);
+  assertEquals(iosAlert(i)["loc-key"], "push_payment_reminder");
+  assertEquals(iosAlert(i)["loc-args"], [formatAmount(2300, "EUR", "de-DE"), "Italy trip"]);
+  assertEquals(a.message.data, {
+    group_id: G,
+    event: "payment_reminder",
+    link: `mitlio://group/${G}`,
+    hide_amounts: "false",
+  });
+});
+
+Deno.test("buildMessages: a reminder collapses only with other reminders of the group", () => {
+  const [r] = buildMessages([batchOf(BEN, [reminder(BEN)])], [android(BEN)], []);
+  const [c] = buildMessages([batchOf(BEN, [ev()])], [android(BEN)], []);
+  assertEquals((r.message as Json).android.collapse_key, `${G}:reminder`);
+  assertEquals(androidBody(r).tag, `${G}:reminder`);
+  assertEquals((c.message as Json).android.collapse_key, G);
+  const [i] = buildMessages([batchOf(BEN, [reminder(BEN)])], [ios(BEN)], []);
+  assertEquals((i.message as Json).apns.headers["apns-collapse-id"], `${G}:reminder`);
+});
+
+Deno.test("buildMessages: hide_amounts turns a reminder into the generic body", () => {
+  const [m] = buildMessages([batchOf(BEN, [reminder(BEN)])], [android(BEN)], [
+    optedIn(BEN, { hide_amounts: true }),
+  ]);
+  assertEquals(androidBody(m).body_loc_key, "push_generic");
+  assertEquals(androidBody(m).body_loc_args, ["Italy trip"]);
+});
+
+Deno.test("buildMessages: a reminder without amount data still sends, amount empty", () => {
+  const e = reminder(BEN, { payload: { group_name: "Italy trip", target_user_id: BEN } });
+  const [m] = buildMessages([batchOf(BEN, [e])], [android(BEN)], []);
+  assertEquals(androidBody(m).body_loc_args, ["", "Italy trip"]);
+});
+
+// --- weekly digest (P9-T05) --------------------------------------------------------------------
+
+const digest = (target: string, over: Partial<OutboxEvent> = {}): OutboxEvent =>
+  ev({
+    actor_user_id: null,
+    entity_id: G,
+    payload: {
+      group_name: "Italy trip",
+      count: 5,
+      amount_cents: 12340,
+      currency: "EUR",
+      target_user_id: target,
+    },
+    ...over,
+  }, "weekly_digest");
+
+const digestOn = (user_id: string, over: Partial<Pref> = {}): Pref =>
+  pref(user_id, { weekly_digest: true, ...over });
+
+Deno.test("resolveRecipients: a digest goes to the addressed, opted-in member only", () => {
+  assertEquals(resolveRecipients(digest(BEN), members, [digestOn(BEN), digestOn(CARA)], NOW), [
+    BEN,
+  ]);
+});
+
+Deno.test("resolveRecipients: a digest needs weekly_digest to still be on", () => {
+  assertEquals(resolveRecipients(digest(BEN), members, [], NOW), []);
+  assertEquals(resolveRecipients(digest(BEN), members, [pref(BEN)], NOW), []);
+  assertEquals(
+    resolveRecipients(digest(BEN), members, [pref(BEN, { weekly_digest: false })], NOW),
+    [],
+  );
+  // The reminder opt-in does not switch the digest on, and the other way round.
+  assertEquals(resolveRecipients(digest(BEN), members, [optedIn(BEN)], NOW), []);
+  assertEquals(resolveRecipients(reminder(BEN), members, [digestOn(BEN)], NOW), []);
+});
+
+Deno.test("resolveRecipients: a digest ignores the change level, obeys quiet hours", () => {
+  assertEquals(resolveRecipients(digest(BEN), members, [digestOn(BEN, { level: "none" })], NOW), [
+    BEN,
+  ]);
+  const quiet: QuietHours = { start: "11:00", end: "13:00", utc_offset_minutes: 0 };
+  assertEquals(
+    resolveRecipients(digest(BEN), members, [digestOn(BEN, { quiet_hours: quiet })], NOW),
+    [],
+  );
+  assertEquals(resolveRecipients(digest("u-zed"), members, [digestOn("u-zed")], NOW), []);
+});
+
+Deno.test("coalesce: reminder, digest and changes stay three messages", () => {
+  const batches = coalesce([
+    { user_id: BEN, event: ev({ created_at: "2026-11-20T11:00:00Z" }) },
+    { user_id: BEN, event: reminder(BEN, { created_at: "2026-11-20T11:00:01Z" }) },
+    { user_id: BEN, event: digest(BEN, { created_at: "2026-11-20T11:00:02Z" }) },
+  ]);
+  assertEquals(batches.map((b) => b.events[0].event), [
+    "expense_added",
+    "payment_reminder",
+    "weekly_digest",
+  ]);
+});
+
+Deno.test("coalesce: two digests of one group in a window stay a digest", () => {
+  const batches = coalesce([{ user_id: BEN, event: digest(BEN) }, {
+    user_id: BEN,
+    event: digest(BEN),
+  }]);
+  assertEquals(batches.length, 1);
+  assertEquals(batches[0].events.map((e) => e.event), ["weekly_digest"]);
+});
+
+Deno.test("buildMessages: a digest names count, amount and group", () => {
+  const [a, i] = buildMessages(
+    [batchOf(BEN, [digest(BEN)])],
+    [android(BEN, "en-US"), ios(BEN, "de-DE")],
+    [digestOn(BEN)],
+  );
+  assertEquals(androidBody(a).body_loc_key, "push_weekly_digest");
+  assertEquals(androidBody(a).body_loc_args, [
+    "5",
+    formatAmount(12340, "EUR", "en-US"),
+    "Italy trip",
+  ]);
+  assertEquals(iosAlert(i)["loc-key"], "push_weekly_digest");
+  assertEquals(iosAlert(i)["loc-args"], ["5", formatAmount(12340, "EUR", "de-DE"), "Italy trip"]);
+  assertEquals(a.message.data, {
+    group_id: G,
+    event: "weekly_digest",
+    link: `mitlio://group/${G}`,
+    hide_amounts: "false",
+  });
+});
+
+Deno.test("buildMessages: a digest has its own collapse key", () => {
+  const [d] = buildMessages([batchOf(BEN, [digest(BEN)])], [android(BEN)], []);
+  assertEquals((d.message as Json).android.collapse_key, `${G}:digest`);
+  assertEquals(androidBody(d).tag, `${G}:digest`);
+  const [i] = buildMessages([batchOf(BEN, [digest(BEN)])], [ios(BEN)], []);
+  assertEquals((i.message as Json).apns.headers["apns-collapse-id"], `${G}:digest`);
+});
+
+Deno.test("buildMessages: hide_amounts turns a digest into the generic body", () => {
+  const [m] = buildMessages([batchOf(BEN, [digest(BEN)])], [android(BEN)], [
+    digestOn(BEN, { hide_amounts: true }),
+  ]);
+  assertEquals(androidBody(m).body_loc_key, "push_generic");
+  assertEquals(androidBody(m).body_loc_args, ["Italy trip"]);
+});
+
+Deno.test("buildMessages: a digest without data still sends with 0 and an empty amount", () => {
+  const e = digest(BEN, { payload: { group_name: "Italy trip", target_user_id: BEN } });
+  const [m] = buildMessages([batchOf(BEN, [e])], [android(BEN)], []);
+  assertEquals(androidBody(m).body_loc_args, ["0", "", "Italy trip"]);
 });

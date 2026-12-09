@@ -525,6 +525,79 @@ dates beyond that are skipped and reported. After each expense it records `lastG
 taken back, so a date is never made twice. Pausing skips the dates that pass; resuming does not make them up. Foreign-
 currency amounts do not repeat.
 
+## Payment reminders (P9-T04)
+
+`decidePaymentReminder` (`packages/domain/lib/src/reminders/payment_reminder.dart`) is the pure rule behind the opt-in
+"you still owe 23,00 EUR in 'Italy trip'" push. Opt-in per user and group (`notification_prefs.payment_reminder_days`,
+null = off, otherwise 7, 14 or 30), never on by default. The server job (migration 0022,
+`enqueue_payment_reminders`) implements the same rules in SQL over the same inputs; the table below is the contract and
+`supabase/tests/database/payment_reminders.sql` repeats its rows.
+
+Inputs: `balanceCents` (the user's net balance in the group, `computeBalances`: negative = owes), `lastActivity` (newest
+`created_at` of a live expense or settlement that involves the user), `lastRemindedAt` (null = never), `remindersSent`
+(in a row), `now`, `afterDays` (N). Decision, first match wins:
+
+1. `notOwing`: balance >= 0.
+2. `belowMinimum`: owes less than 1,00 (`minReminderCents` = 100). No nagging for cents.
+3. `tooRecent`: `now - lastActivity` < N days (N x 24 h exactly).
+4. `limitReached`: reminded since the last activity (`lastRemindedAt >= lastActivity`) and `remindersSent >= 3`. Any new
+   activity involving the user starts the count again.
+5. `cooldown`: `now - lastRemindedAt` < N days. At most one reminder per N days.
+6. `send`.
+
+`afterDays < 1` throws `ArgumentError`. Amounts are `int` cents, never `double`.
+
+<!-- examples:payment_reminder -->
+```json
+[
+  {"name": "owes 23 EUR for 14 days", "balance": -2300, "lastActivity": "2026-01-01T00:00:00Z", "now": "2026-01-15T00:00:00Z", "afterDays": 14, "decision": "send"},
+  {"name": "one minute short of N days", "balance": -2300, "lastActivity": "2026-01-01T00:00:00Z", "now": "2026-01-14T23:59:00Z", "afterDays": 14, "decision": "tooRecent"},
+  {"name": "balanced", "balance": 0, "lastActivity": "2026-01-01T00:00:00Z", "now": "2026-03-01T00:00:00Z", "afterDays": 7, "decision": "notOwing"},
+  {"name": "gets money back", "balance": 5000, "lastActivity": "2026-01-01T00:00:00Z", "now": "2026-03-01T00:00:00Z", "afterDays": 7, "decision": "notOwing"},
+  {"name": "owes 0,99", "balance": -99, "lastActivity": "2026-01-01T00:00:00Z", "now": "2026-03-01T00:00:00Z", "afterDays": 7, "decision": "belowMinimum"},
+  {"name": "owes exactly 1,00", "balance": -100, "lastActivity": "2026-01-01T00:00:00Z", "now": "2026-01-08T00:00:00Z", "afterDays": 7, "decision": "send"},
+  {"name": "reminded 3 days ago", "balance": -2300, "lastActivity": "2026-01-01T00:00:00Z", "lastRemindedAt": "2026-01-12T00:00:00Z", "remindersSent": 1, "now": "2026-01-15T00:00:00Z", "afterDays": 14, "decision": "cooldown"},
+  {"name": "second reminder after N more days", "balance": -2300, "lastActivity": "2026-01-01T00:00:00Z", "lastRemindedAt": "2026-01-15T00:00:00Z", "remindersSent": 1, "now": "2026-01-29T00:00:00Z", "afterDays": 14, "decision": "send"},
+  {"name": "third reminder sent, no fourth", "balance": -2300, "lastActivity": "2026-01-01T00:00:00Z", "lastRemindedAt": "2026-02-12T00:00:00Z", "remindersSent": 3, "now": "2026-06-01T00:00:00Z", "afterDays": 14, "decision": "limitReached"},
+  {"name": "new activity resets the count", "balance": -2300, "lastActivity": "2026-05-01T00:00:00Z", "lastRemindedAt": "2026-02-12T00:00:00Z", "remindersSent": 3, "now": "2026-05-20T00:00:00Z", "afterDays": 14, "decision": "send"},
+  {"name": "new activity, still within N days", "balance": -2300, "lastActivity": "2026-05-10T00:00:00Z", "lastRemindedAt": "2026-02-12T00:00:00Z", "remindersSent": 3, "now": "2026-05-20T00:00:00Z", "afterDays": 14, "decision": "tooRecent"}
+]
+```
+
+App side: the group's notification settings (`app/lib/features/push/`) have a "Zahlungserinnerung" choice (off, after 7,
+14 or 30 days; 14 is preselected when switched on). The push text is the loc-key `push_payment_reminder` (ARB
+`pushLocPaymentReminder`: amount, group). The server does not know the simplified debts (they are computed on the
+device), so the text names the group and the amount, not the creditor. "Hide amounts" sends the generic body.
+Quiet hours apply.
+
+## Weekly digest (P9-T05)
+
+`summarizeWeek` (`packages/domain/lib/src/digest/weekly_digest.dart`) is the pure rule behind the opt-in weekly group
+push "This week in 'Italy trip': 5 expenses, 123,40 EUR". Opt-in per user and group (`notification_prefs.weekly_digest`,
+default false). The server job (migration 0023, `enqueue_weekly_digests`) implements the same rules in SQL;
+`supabase/tests/database/weekly_digests.sql` repeats the table.
+
+Inputs: the live expenses of the group as `DigestEntry(createdAt, amountCents)` (amount in the group currency;
+deleted expenses and settlements are not passed) and `now`. The window is the 7 days before `now`: `now - 7 days <
+createdAt <= now` (start exclusive, end inclusive). Result: `count` and `totalCents` (sum of the amounts, `int` cents).
+`shouldSend` is `count > 0`: **no empty digests**. Negative amounts throw `ArgumentError`.
+
+<!-- examples:weekly_digest -->
+```json
+[
+  {"name": "no expenses", "now": "2026-01-11T17:00:00Z", "entries": [], "count": 0, "total": 0, "send": false},
+  {"name": "two in the window", "now": "2026-01-11T17:00:00Z", "entries": [{"at": "2026-01-05T10:00:00Z", "cents": 4200}, {"at": "2026-01-10T09:00:00Z", "cents": 1234}], "count": 2, "total": 5434, "send": true},
+  {"name": "older than 7 days is left out", "now": "2026-01-11T17:00:00Z", "entries": [{"at": "2026-01-04T16:59:59Z", "cents": 999}, {"at": "2026-01-10T09:00:00Z", "cents": 100}], "count": 1, "total": 100, "send": true},
+  {"name": "window start is exclusive", "now": "2026-01-11T17:00:00Z", "entries": [{"at": "2026-01-04T17:00:00Z", "cents": 500}], "count": 0, "total": 0, "send": false},
+  {"name": "window end is inclusive", "now": "2026-01-11T17:00:00Z", "entries": [{"at": "2026-01-11T17:00:00Z", "cents": 500}], "count": 1, "total": 500, "send": true},
+  {"name": "future entries are left out", "now": "2026-01-11T17:00:00Z", "entries": [{"at": "2026-01-11T17:00:01Z", "cents": 500}], "count": 0, "total": 0, "send": false}
+]
+```
+
+App side: a "Wochenübersicht" switch in the group's notification settings, off by default. The push text is the loc-key
+`push_weekly_digest` (ARB `pushLocWeeklyDigest`: count, amount, group); "hide amounts" sends the generic body, quiet
+hours apply. Sent Sundays at 17:00 UTC (conservative default, evening in Germany).
+
 ## Car catalog (P9-T09)
 
 The vehicle form suggests cars from a bundled catalog built offline from the EEA CO2 monitoring data

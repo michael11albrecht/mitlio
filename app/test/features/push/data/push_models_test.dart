@@ -91,6 +91,35 @@ void main() {
       expect(p.level, NotificationLevel.all);
       expect(p.quietHours, isNull);
       expect(p.hideAmounts, isFalse);
+      expect(p.paymentReminderDays, isNull);
+      expect(p.weeklyDigest, isFalse);
+    });
+
+    test('the weekly digest is part of copyWith and equality', () {
+      final p = const NotificationPrefs().copyWith(weeklyDigest: true);
+      expect(p.weeklyDigest, isTrue);
+      expect(p.copyWith(level: NotificationLevel.none).weeklyDigest, isTrue);
+      expect(p.copyWith(weeklyDigest: false).weeklyDigest, isFalse);
+      expect(p == const NotificationPrefs(), isFalse);
+      expect(p, const NotificationPrefs(weeklyDigest: true));
+      expect(p.hashCode, const NotificationPrefs(weeklyDigest: true).hashCode);
+    });
+
+    test('the payment reminder is part of copyWith and equality', () {
+      final p = const NotificationPrefs().copyWith(paymentReminderDays: 7);
+      expect(p.paymentReminderDays, 7);
+      expect(p.copyWith(level: NotificationLevel.none).paymentReminderDays, 7);
+      expect(p.copyWith(paymentReminderDays: 30).paymentReminderDays, 30);
+      expect(
+        p.copyWith(clearPaymentReminder: true).paymentReminderDays,
+        isNull,
+      );
+      expect(p == const NotificationPrefs(), isFalse);
+      expect(p, const NotificationPrefs(paymentReminderDays: 7));
+      expect(
+        p.hashCode,
+        const NotificationPrefs(paymentReminderDays: 7).hashCode,
+      );
     });
 
     test('copyWith changes one thing, clears quiet hours on request', () {

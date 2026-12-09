@@ -201,6 +201,8 @@ void main() {
               'utc_offset_minutes': 60,
             },
             'hide_amounts': true,
+            'payment_reminder_days': 14,
+            'weekly_digest': true,
           },
         ]),
       );
@@ -215,9 +217,31 @@ void main() {
             utcOffsetMinutes: 60,
           ),
           hideAmounts: true,
+          paymentReminderDays: 14,
+          weeklyDigest: true,
         ),
       );
     });
+
+    test(
+      'a stored reminder interval the app does not offer reads as off',
+      () async {
+        for (final stored in [10, 0, 'x', null]) {
+          answers['GET /rest/v1/notification_prefs'] = (
+            200,
+            jsonEncode([
+              {'level': 'all', 'payment_reminder_days': stored},
+            ]),
+          );
+          final r = await remote().loadPrefs('g1');
+          expect(
+            (r as Ok<NotificationPrefs, RemoteError>).value.paymentReminderDays,
+            isNull,
+            reason: '$stored',
+          );
+        }
+      },
+    );
 
     test('server error and no backend', () async {
       answers['GET /rest/v1/notification_prefs'] = (
@@ -247,6 +271,8 @@ void main() {
             utcOffsetMinutes: 120,
           ),
           hideAmounts: true,
+          paymentReminderDays: 7,
+          weeklyDigest: true,
         ),
         updatedAt: DateTime.utc(2026, 11, 21, 10),
       );
@@ -265,6 +291,8 @@ void main() {
           'utc_offset_minutes': 120,
         },
         'hide_amounts': true,
+        'payment_reminder_days': 7,
+        'weekly_digest': true,
         'updated_at': '2026-11-21T10:00:00.000Z',
       });
     });

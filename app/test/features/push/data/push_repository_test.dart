@@ -388,6 +388,26 @@ void main() {
       },
     );
 
+    test('stamping quiet hours keeps every other choice', () async {
+      await repo.savePrefs(
+        'g1',
+        const NotificationPrefs(
+          level: NotificationLevel.none,
+          quietHours: QuietHours(
+            startMinutes: 60,
+            endMinutes: 120,
+            utcOffsetMinutes: 0,
+          ),
+          hideAmounts: true,
+          paymentReminderDays: 30,
+        ),
+      );
+      final stored = remote.prefs['fake-user-1|g1']!;
+      expect(stored.level, NotificationLevel.none);
+      expect(stored.hideAmounts, isTrue);
+      expect(stored.paymentReminderDays, 30);
+    });
+
     test('not a member: the remote case comes back', () async {
       final r = await repo.savePrefs('other', const NotificationPrefs());
       expect(

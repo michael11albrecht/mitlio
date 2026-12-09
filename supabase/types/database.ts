@@ -640,26 +640,38 @@ export type Database = {
           group_id: string
           hide_amounts: boolean
           level: string
+          payment_reminder_days: number | null
           quiet_hours: Json | null
+          reminder_last_sent_at: string | null
+          reminders_sent: number
           updated_at: string
           user_id: string
+          weekly_digest: boolean
         }
         ComputedFields: never
         Insert: {
           group_id: string
           hide_amounts?: boolean
           level?: string
+          payment_reminder_days?: number | null
           quiet_hours?: Json | null
+          reminder_last_sent_at?: string | null
+          reminders_sent?: number
           updated_at?: string
           user_id: string
+          weekly_digest?: boolean
         }
         Update: {
           group_id?: string
           hide_amounts?: boolean
           level?: string
+          payment_reminder_days?: number | null
           quiet_hours?: Json | null
+          reminder_last_sent_at?: string | null
+          reminders_sent?: number
           updated_at?: string
           user_id?: string
+          weekly_digest?: boolean
         }
         Relationships: [
           {
@@ -1036,6 +1048,8 @@ export type Database = {
         }
         Returns: undefined
       }
+      enqueue_payment_reminders: { Args: { p_now?: string }; Returns: number }
+      enqueue_weekly_digests: { Args: { p_now?: string }; Returns: number }
       invoke_notify: { Args: Record<PropertyKey, never>; Returns: undefined }
       is_group_member: { Args: { gid: string }; Returns: boolean }
       join_group: {

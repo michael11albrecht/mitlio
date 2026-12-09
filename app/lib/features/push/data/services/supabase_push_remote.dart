@@ -6,7 +6,7 @@ import 'package:mitlio/features/push/data/services/push_remote.dart';
 import 'package:mitlio_domain/mitlio_domain.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-// Names of migration 0015 (PR #246). Replace by `DbTables` / `Db*Cols` of
+// Names of migrations 0015, 0022 and 0023 (P9-T04, P9-T05). Replace by `DbTables` / `Db*Cols` of
 // `db_contract.g.dart` once that PR is merged and the contract regenerated.
 const _prefsTable = 'notification_prefs';
 const _userId = 'user_id';
@@ -14,6 +14,8 @@ const _groupId = 'group_id';
 const _level = 'level';
 const _quietHours = 'quiet_hours';
 const _hideAmounts = 'hide_amounts';
+const _paymentReminderDays = 'payment_reminder_days';
+const _weeklyDigest = 'weekly_digest';
 const _updatedAt = 'updated_at';
 
 /// [PushRemote] on the RPCs `register_device_token` /
@@ -81,7 +83,10 @@ class SupabasePushRemote implements PushRemote {
     try {
       final rows = await client
           .from(_prefsTable)
-          .select('$_level, $_quietHours, $_hideAmounts')
+          .select(
+            '$_level, $_quietHours, $_hideAmounts, '
+            '$_paymentReminderDays, $_weeklyDigest',
+          )
           .eq(_groupId, groupId);
       if (rows.isEmpty) return const Ok(NotificationPrefs());
       final r = rows.first;
@@ -90,6 +95,11 @@ class SupabasePushRemote implements PushRemote {
           level: NotificationLevel.parse(r[_level]),
           quietHours: QuietHours.fromJson(r[_quietHours]),
           hideAmounts: r[_hideAmounts] == true,
+          paymentReminderDays: switch (r[_paymentReminderDays]) {
+            final int d when reminderDayChoices.contains(d) => d,
+            _ => null,
+          },
+          weeklyDigest: r[_weeklyDigest] == true,
         ),
       );
     } on Object catch (e) {
@@ -114,6 +124,8 @@ class SupabasePushRemote implements PushRemote {
         _level: prefs.level.name,
         _quietHours: prefs.quietHours?.toJson(),
         _hideAmounts: prefs.hideAmounts,
+        _paymentReminderDays: prefs.paymentReminderDays,
+        _weeklyDigest: prefs.weeklyDigest,
         _updatedAt: updatedAt.toUtc().toIso8601String(),
       }, onConflict: '$_userId,$_groupId');
       return const Ok(null);

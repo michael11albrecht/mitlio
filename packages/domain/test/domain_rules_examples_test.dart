@@ -22,6 +22,8 @@ const _expected = {
   'rides',
   'hlc',
   'sync_merge',
+  'payment_reminder',
+  'weekly_digest',
 };
 
 void main() {

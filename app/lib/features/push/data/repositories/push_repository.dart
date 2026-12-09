@@ -222,14 +222,12 @@ class PushRepository {
     final quiet = prefs.quietHours;
     final stamped = quiet == null
         ? prefs
-        : NotificationPrefs(
-            level: prefs.level,
+        : prefs.copyWith(
             quietHours: QuietHours(
               startMinutes: quiet.startMinutes,
               endMinutes: quiet.endMinutes,
               utcOffsetMinutes: now.timeZoneOffset.inMinutes,
             ),
-            hideAmounts: prefs.hideAmounts,
           );
     return switch (await _remote.savePrefs(
       groupId,

@@ -45,6 +45,12 @@ Stored on the server (tables of migrations 0001 to 0014):
   last seen; newest 20 per account), `notification_prefs` (account, group, level, quiet hours, hide amounts) and
   `notification_outbox` (group, actor account, event kind, entity id, display strings of the change: actor name, group
   name, title, amount, currency, member ids; no client access, no IBAN, no notes). Deleted with the account.
+  Payment reminders (migration 0022, P9-T04, opt-in per group, off by default): `notification_prefs.payment_reminder_days`
+  plus the job's own memory (`reminder_last_sent_at`, `reminders_sent`). A daily job reads balances to decide; the
+  reminder row in the outbox carries the recipient account id, the amount owed, the currency and the group name
+  (removed 7 days after it was sent).
+  Weekly digest (migration 0023, P9-T05, opt-in per group, off by default): `notification_prefs.weekly_digest`; the outbox row
+  carries the recipient account id, the number of new expenses of the week, their sum, the currency and the group name.
 
 Never sent: full IBAN, BIC, account holder (`local_member_bank`, `local_profile_bank`), saved places (`local_places`),
 recurring expense rules (`local_recurring_expenses`, P9-T03: device-local for v1, only the expenses they create sync),

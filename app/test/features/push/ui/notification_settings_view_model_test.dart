@@ -122,6 +122,59 @@ void main() {
       expect(w.remote.prefs['fake-user-1|g1']!.hideAmounts, isTrue);
     });
 
+    test('weekly digest: off by default, on, off again', () async {
+      expect(ready().weeklyDigest, isFalse);
+      expect(await vm().setWeeklyDigest(on: true), isNull);
+      expect(ready().weeklyDigest, isTrue);
+      expect(w.remote.prefs['fake-user-1|g1']!.weeklyDigest, isTrue);
+      expect(await vm().setWeeklyDigest(on: false), isNull);
+      expect(w.remote.prefs['fake-user-1|g1']!.weeklyDigest, isFalse);
+    });
+
+    test('weekly digest: a failed save returns the cause, stays off', () async {
+      w.remote.offline = true;
+      final e = await vm().setWeeklyDigest(on: true);
+      expect((e! as PushRemoteError).error, const Offline());
+      expect(ready().weeklyDigest, isFalse);
+      expect(w.remote.prefs, isEmpty);
+    });
+
+    test('payment reminder: on with 14 days, change, off', () async {
+      expect(ready().paymentReminderOn, isFalse);
+      expect(ready().paymentReminderDays, isNull);
+      expect(await vm().setPaymentReminderOn(on: true), isNull);
+      expect(ready().paymentReminderOn, isTrue);
+      expect(ready().paymentReminderDays, 14);
+      expect(NotificationSettingsViewModel.defaultReminderDays, 14);
+      expect(w.remote.prefs['fake-user-1|g1']!.paymentReminderDays, 14);
+      expect(await vm().setPaymentReminderDays(30), isNull);
+      expect(ready().paymentReminderDays, 30);
+      expect(w.remote.prefs['fake-user-1|g1']!.paymentReminderDays, 30);
+      expect(await vm().setPaymentReminderOn(on: false), isNull);
+      expect(ready().paymentReminderOn, isFalse);
+      expect(w.remote.prefs['fake-user-1|g1']!.paymentReminderDays, isNull);
+    });
+
+    test('payment reminder: only 7, 14 and 30 days', () async {
+      await vm().setPaymentReminderOn(on: true);
+      final before = w.remote.calls;
+      expect(await vm().setPaymentReminderDays(10), isNull);
+      expect(await vm().setPaymentReminderDays(0), isNull);
+      expect(ready().paymentReminderDays, 14);
+      expect(w.remote.calls, before);
+    });
+
+    test(
+      'payment reminder: a failed save returns the cause, stays off',
+      () async {
+        w.remote.offline = true;
+        final e = await vm().setPaymentReminderOn(on: true);
+        expect((e! as PushRemoteError).error, const Offline());
+        expect(ready().paymentReminderOn, isFalse);
+        expect(w.remote.prefs, isEmpty);
+      },
+    );
+
     test('quiet hours: on with defaults, change, off', () async {
       expect(await vm().setQuietHoursOn(on: true), isNull);
       expect(

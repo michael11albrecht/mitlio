@@ -819,8 +819,8 @@ App B: tap → deep link mitlio://group/<gid>/expense/<eid> → SyncService.pull
 | P9-T01 | Receipt photo attach (Supabase Storage, RLS by group, image compression) | storage policies need pgTAP-equivalent tests |
 | P9-T02 | OCR of receipts → see **P9r** below | ADR-26 |
 | P9-T03 | Recurring expenses (rule engine in domain) | domain-first |
-| P9-T04 | Payment reminders ("you owe Anna 23 €" after N days, opt-in) | builds on P6b outbox + cron |
-| P9-T05 | Weekly group digest notification | builds on P6b |
+| P9-T04 | Payment reminders ("you owe Anna 23 €" after N days, opt-in) | builds on P6b outbox + cron. **Implemented (#305):** opt-in per group (off, 7/14/30 days, 14 preselected), min 1,00 €, max 3 in a row, text names group and amount (the server has no simplified debts, so no creditor name); rules in `docs/domain-rules.md` |
+| P9-T05 | Weekly group digest notification | builds on P6b. **Implemented (#306, stacked on #305):** opt-in per group (off by default), Sundays 17:00 UTC, last 7 days, never empty, text names count, sum and group; rules in `docs/domain-rules.md` |
 | P9-T06 | Web app target (read-only share link) | |
 | P9-T07 | Per-field merge instead of aggregate LWW, if field data shows lost edits | ADR first |
 | P9-T08 | Ride distance from start and destination: autocomplete + routing via Edge Function proxy (ORS primary, Geoapify fallback), distance stays editable, saved places local-only (#130) | spike for quotas/ToS + ADR first; `needs-decision` |

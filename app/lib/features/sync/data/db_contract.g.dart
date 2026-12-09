@@ -208,9 +208,13 @@ abstract final class DbNotificationPrefsCols {
   static const groupId = 'group_id';
   static const hideAmounts = 'hide_amounts';
   static const level = 'level';
+  static const paymentReminderDays = 'payment_reminder_days';
   static const quietHours = 'quiet_hours';
+  static const reminderLastSentAt = 'reminder_last_sent_at';
+  static const remindersSent = 'reminders_sent';
   static const updatedAt = 'updated_at';
   static const userId = 'user_id';
+  static const weeklyDigest = 'weekly_digest';
 }
 
 /// Column names of `rate_limits`.
@@ -434,9 +438,13 @@ const dbContract = <String, Map<String, DbColumn>>{
     'group_id': DbColumn(DbColumnType.string, nullable: false),
     'hide_amounts': DbColumn(DbColumnType.boolean, nullable: false),
     'level': DbColumn(DbColumnType.string, nullable: false),
+    'payment_reminder_days': DbColumn(DbColumnType.number, nullable: true),
     'quiet_hours': DbColumn(DbColumnType.json, nullable: true),
+    'reminder_last_sent_at': DbColumn(DbColumnType.string, nullable: true),
+    'reminders_sent': DbColumn(DbColumnType.number, nullable: false),
     'updated_at': DbColumn(DbColumnType.string, nullable: false),
     'user_id': DbColumn(DbColumnType.string, nullable: false),
+    'weekly_digest': DbColumn(DbColumnType.boolean, nullable: false),
   },
   'rate_limits': {
     'key_hash': DbColumn(DbColumnType.string, nullable: false),

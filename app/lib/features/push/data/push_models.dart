@@ -150,6 +150,8 @@ class NotificationPrefs {
     this.level = NotificationLevel.all,
     this.quietHours,
     this.hideAmounts = false,
+    this.paymentReminderDays,
+    this.weeklyDigest = false,
   });
 
   final NotificationLevel level;
@@ -158,15 +160,30 @@ class NotificationPrefs {
   /// "Beträge auf dem Sperrbildschirm ausblenden": generic body.
   final bool hideAmounts;
 
+  /// "Zahlungserinnerung" (P9-T04): remind me after this many days of an
+  /// unchanged debt; one of `reminderDayChoices`, null = off (the default).
+  final int? paymentReminderDays;
+
+  /// "Wochenübersicht" (P9-T05): a Sunday summary of the group's new
+  /// expenses; off by default.
+  final bool weeklyDigest;
+
   NotificationPrefs copyWith({
     NotificationLevel? level,
     QuietHours? quietHours,
     bool clearQuietHours = false,
     bool? hideAmounts,
+    int? paymentReminderDays,
+    bool clearPaymentReminder = false,
+    bool? weeklyDigest,
   }) => NotificationPrefs(
     level: level ?? this.level,
     quietHours: clearQuietHours ? null : quietHours ?? this.quietHours,
     hideAmounts: hideAmounts ?? this.hideAmounts,
+    paymentReminderDays: clearPaymentReminder
+        ? null
+        : paymentReminderDays ?? this.paymentReminderDays,
+    weeklyDigest: weeklyDigest ?? this.weeklyDigest,
   );
 
   @override
@@ -174,10 +191,18 @@ class NotificationPrefs {
       other is NotificationPrefs &&
       other.level == level &&
       other.quietHours == quietHours &&
-      other.hideAmounts == hideAmounts;
+      other.hideAmounts == hideAmounts &&
+      other.paymentReminderDays == paymentReminderDays &&
+      other.weeklyDigest == weeklyDigest;
 
   @override
-  int get hashCode => Object.hash(level, quietHours, hideAmounts);
+  int get hashCode => Object.hash(
+    level,
+    quietHours,
+    hideAmounts,
+    paymentReminderDays,
+    weeklyDigest,
+  );
 }
 
 /// Why a push step failed, in a form every layer can show (no silent errors).

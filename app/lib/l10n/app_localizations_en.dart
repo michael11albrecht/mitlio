@@ -3028,6 +3028,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'The lock screen only says that there is news.';
 
   @override
+  String get notifReminderLabel => 'Payment reminder';
+
+  @override
+  String get notifReminderHint =>
+      'Reminds you if you still owe money after a while. At most once per period, three times in a row.';
+
+  @override
+  String notifReminderAfterDays(int days) {
+    return 'After $days days';
+  }
+
+  @override
+  String get notifDigestLabel => 'Weekly summary';
+
+  @override
+  String get notifDigestHint =>
+      'A short summary of the week, on Sundays. Only if there were new expenses.';
+
+  @override
   String get notifNotShared =>
       'Notifications exist only for shared groups. Share the group first.';
 
@@ -3060,6 +3079,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String pushLocMemberJoined(String name, String group) {
     return '$name joined “$group”';
+  }
+
+  @override
+  String pushLocPaymentReminder(String amount, String group) {
+    return 'You still owe $amount in “$group”.';
+  }
+
+  @override
+  String pushLocWeeklyDigest(String count, String amount, String group) {
+    return 'This week in “$group”: $count expenses · $amount';
   }
 
   @override

@@ -6,6 +6,7 @@ import 'package:mitlio/core/theme/theme.dart';
 import 'package:mitlio/features/push/ui/notification_settings_view_model.dart';
 import 'package:mitlio/features/push/ui/push_notices_view_model.dart';
 import 'package:mitlio/l10n/app_localizations.dart';
+import 'package:mitlio_domain/mitlio_domain.dart';
 
 /// Notification settings of one group: level, quiet hours, hide amounts
 /// (P6b-T08). Changes save at once; a failure says why and what to do.
@@ -195,6 +196,45 @@ class _Ready extends StatelessWidget {
               ],
             ),
           ),
+        SwitchListTile(
+          title: Text(l10n.notifReminderLabel),
+          subtitle: Text(l10n.notifReminderHint),
+          value: state.paymentReminderOn,
+          onChanged: (on) => unawaited(
+            _run(context, () => vm.setPaymentReminderOn(on: on)),
+          ),
+        ),
+        if (state.paymentReminderOn)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
+            child: DropdownButtonFormField<int>(
+              key: ValueKey('reminder-${state.paymentReminderDays}'),
+              isExpanded: true,
+              initialValue: state.paymentReminderDays,
+              decoration: InputDecoration(labelText: l10n.notifReminderLabel),
+              items: [
+                for (final days in reminderDayChoices)
+                  DropdownMenuItem(
+                    value: days,
+                    child: Text(l10n.notifReminderAfterDays(days)),
+                  ),
+              ],
+              onChanged: (days) {
+                if (days != null) {
+                  unawaited(
+                    _run(context, () => vm.setPaymentReminderDays(days)),
+                  );
+                }
+              },
+            ),
+          ),
+        SwitchListTile(
+          title: Text(l10n.notifDigestLabel),
+          subtitle: Text(l10n.notifDigestHint),
+          value: state.weeklyDigest,
+          onChanged: (on) =>
+              unawaited(_run(context, () => vm.setWeeklyDigest(on: on))),
+        ),
         SwitchListTile(
           title: Text(l10n.notifHideAmountsLabel),
           subtitle: Text(l10n.notifHideAmountsHint),

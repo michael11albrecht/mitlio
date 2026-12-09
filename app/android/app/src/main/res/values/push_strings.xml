@@ -8,5 +8,7 @@
     <string name="push_generic">Neues in „%1$s“</string>
     <string name="push_group_updates">%1$s Änderungen in „%2$s“</string>
     <string name="push_member_joined">%1$s ist „%2$s“ beigetreten</string>
+    <string name="push_payment_reminder">Du schuldest noch %1$s in „%2$s“.</string>
     <string name="push_settlement_added">%1$s hat eine Zahlung eingetragen · %2$s</string>
+    <string name="push_weekly_digest">Diese Woche in „%3$s“: %1$s Ausgaben · %2$s</string>
 </resources>
