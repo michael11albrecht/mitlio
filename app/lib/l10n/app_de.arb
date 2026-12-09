@@ -2016,6 +2016,8 @@
       }
     }
   },
+  "notifDigestLabel": "Wochenübersicht",
+  "notifDigestHint": "Eine kurze Zusammenfassung der Woche, sonntags. Nur wenn es neue Ausgaben gab.",
   "notifNotShared": "Benachrichtigungen gibt es nur für geteilte Gruppen. Teile die Gruppe zuerst.",
   "notifEnable": "Benachrichtigungen einschalten",
   "notifLoading": "Einstellungen werden geladen",
@@ -2089,6 +2091,21 @@
   "@pushLocPaymentReminder": {
     "description": "Push notification body (FCM loc-key). Also generated into Android strings and iOS Localizable.strings by make push-strings; arguments are in this order.",
     "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "pushLocWeeklyDigest": "Diese Woche in „{group}“: {count} Ausgaben · {amount}",
+  "@pushLocWeeklyDigest": {
+    "description": "Push notification body (FCM loc-key). Also generated into Android strings and iOS Localizable.strings by make push-strings; arguments are in this order.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
       "amount": {
         "type": "String"
       },

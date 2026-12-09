@@ -122,6 +122,23 @@ void main() {
       expect(w.remote.prefs['fake-user-1|g1']!.hideAmounts, isTrue);
     });
 
+    test('weekly digest: off by default, on, off again', () async {
+      expect(ready().weeklyDigest, isFalse);
+      expect(await vm().setWeeklyDigest(on: true), isNull);
+      expect(ready().weeklyDigest, isTrue);
+      expect(w.remote.prefs['fake-user-1|g1']!.weeklyDigest, isTrue);
+      expect(await vm().setWeeklyDigest(on: false), isNull);
+      expect(w.remote.prefs['fake-user-1|g1']!.weeklyDigest, isFalse);
+    });
+
+    test('weekly digest: a failed save returns the cause, stays off', () async {
+      w.remote.offline = true;
+      final e = await vm().setWeeklyDigest(on: true);
+      expect((e! as PushRemoteError).error, const Offline());
+      expect(ready().weeklyDigest, isFalse);
+      expect(w.remote.prefs, isEmpty);
+    });
+
     test('payment reminder: on with 14 days, change, off', () async {
       expect(ready().paymentReminderOn, isFalse);
       expect(ready().paymentReminderDays, isNull);

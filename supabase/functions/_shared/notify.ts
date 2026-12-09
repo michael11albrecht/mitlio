@@ -13,7 +13,8 @@ export type EventKind =
   | "expense_deleted"
   | "settlement_added"
   | "member_joined"
-  | "payment_reminder";
+  | "payment_reminder"
+  | "weekly_digest";
 
 export type Level = "all" | "mine" | "none";
 
@@ -28,8 +29,10 @@ export interface EventPayload {
   involved_member_ids?: string[];
   /** member_joined: the person who joined. */
   member_name?: string;
-  /** payment_reminder: the one account that gets it (migration 0022). */
+  /** payment_reminder, weekly_digest: the one account that gets it (migrations 0022, 0023). */
   target_user_id?: string;
+  /** weekly_digest: expenses added in the last 7 days (`amount_cents` is their sum). */
+  count?: number;
 }
 
 export interface OutboxEvent {
@@ -64,6 +67,8 @@ export interface Pref {
   hide_amounts: boolean;
   /** Payment reminders (0022): null or missing = off. */
   payment_reminder_days?: number | null;
+  /** Weekly digest (0023): false or missing = off. */
+  weekly_digest?: boolean;
 }
 
 export interface Token {
@@ -102,6 +107,7 @@ export const LOC_KEYS = [
   "push_settlement_added",
   "push_member_joined",
   "push_payment_reminder",
+  "push_weekly_digest",
   "push_expenses_added",
   "push_group_updates",
   "push_generic",
@@ -149,17 +155,20 @@ export function resolveRecipients(
 ): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
-  const reminder = event.event === "payment_reminder";
+  const addressed = isAddressed(event);
   for (const m of members) {
     if (seen.has(m.user_id)) continue;
     seen.add(m.user_id);
     if (m.user_id === event.actor_user_id) continue;
     const pref = prefs.find((p) => p.user_id === m.user_id && p.group_id === event.group_id);
-    if (reminder) {
+    if (addressed) {
       // Its own opt-in, independent of the change level: only the addressed account, only while
-      // the reminder is still switched on.
+      // the reminder or digest is still switched on.
       if (m.user_id !== event.payload.target_user_id) continue;
-      if (pref?.payment_reminder_days == null) continue;
+      const on = event.event === "payment_reminder"
+        ? pref?.payment_reminder_days != null
+        : pref?.weekly_digest === true;
+      if (!pref || !on) continue;
       if (inQuietHours(pref.quiet_hours, now)) continue;
       out.push(m.user_id);
       continue;
@@ -178,7 +187,7 @@ export function resolveRecipients(
 
 /** Net effect of the ordered events of one entity, or null when they cancel out. */
 function netKind(events: OutboxEvent[]): EventKind | null {
-  if (events[0].event === "payment_reminder") return "payment_reminder";
+  if (isAddressed(events[0])) return events[0].event;
   const first = events[0].event;
   const last = events[events.length - 1].event;
   if (last === "expense_deleted") return first === "expense_added" ? null : "expense_deleted";
@@ -188,6 +197,20 @@ function netKind(events: OutboxEvent[]): EventKind | null {
 
 function isReminder(event: OutboxEvent): boolean {
   return event.event === "payment_reminder";
+}
+
+function isDigest(event: OutboxEvent): boolean {
+  return event.event === "weekly_digest";
+}
+
+/** Scheduled events (0022, 0023) are addressed to one account and are their own message. */
+function isAddressed(event: OutboxEvent): boolean {
+  return isReminder(event) || isDigest(event);
+}
+
+/** Which of the separate messages an event belongs to: reminder, digest or live changes. */
+function lane(event: OutboxEvent): "reminder" | "digest" | "live" {
+  return isReminder(event) ? "reminder" : isDigest(event) ? "digest" : "live";
 }
 
 function byTimeThenId(a: OutboxEvent, b: OutboxEvent): number {
@@ -206,8 +229,8 @@ export function coalesce(deliveries: Delivery[]): Batch[] {
     const key = `${d.user_id}|${d.event.id}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    // A reminder is its own message, never folded into "3 changes in <group>".
-    const gkey = `${d.user_id}|${d.event.group_id}|${isReminder(d.event) ? "reminder" : "live"}`;
+    // A reminder or digest is its own message, never folded into "3 changes in <group>".
+    const gkey = `${d.user_id}|${d.event.group_id}|${lane(d.event)}`;
     let g = groups.get(gkey);
     if (!g) {
       g = { user_id: d.user_id, group_id: d.event.group_id, events: [] };
@@ -260,6 +283,13 @@ interface Body {
 function bodyFor(batch: Batch, group: string, hideAmounts: boolean, locale: string): Body {
   const events = batch.events;
   if (hideAmounts) return { key: "push_generic", args: [group] };
+  if (events.every(isDigest)) {
+    const e = events[events.length - 1];
+    const amount = e.payload.amount_cents !== undefined && e.payload.currency
+      ? formatAmount(e.payload.amount_cents, e.payload.currency, locale)
+      : "";
+    return { key: "push_weekly_digest", args: [String(e.payload.count ?? 0), amount, group] };
+  }
   if (events.every(isReminder)) {
     const e = events[events.length - 1];
     const amount = e.payload.amount_cents !== undefined && e.payload.currency
@@ -324,8 +354,10 @@ export function buildMessages(batches: Batch[], tokens: Token[], prefs: Pref[]):
     const hide = pref?.hide_amounts ?? false;
     const group = batch.events[batch.events.length - 1].payload.group_name ?? FALLBACK_TEXT;
     const event_ids = batch.events.map((e) => e.id);
-    // Reminders collapse among themselves, so they never replace a "new expense" notification.
-    const collapse = batch.events.every(isReminder) ? `${batch.group_id}:reminder` : batch.group_id;
+    // Reminders and digests collapse among themselves, so they never replace a "new expense"
+    // notification.
+    const kind = lane(batch.events[0]);
+    const collapse = kind === "live" ? batch.group_id : `${batch.group_id}:${kind}`;
     for (const t of tokens) {
       if (t.user_id !== batch.user_id) continue;
       const body = bodyFor(batch, group, hide, t.locale || FALLBACK_LOCALE);

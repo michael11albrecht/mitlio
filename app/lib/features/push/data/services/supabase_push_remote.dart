@@ -6,7 +6,7 @@ import 'package:mitlio/features/push/data/services/push_remote.dart';
 import 'package:mitlio_domain/mitlio_domain.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-// Names of migrations 0015 and 0022 (P9-T04). Replace by `DbTables` / `Db*Cols` of
+// Names of migrations 0015, 0022 and 0023 (P9-T04, P9-T05). Replace by `DbTables` / `Db*Cols` of
 // `db_contract.g.dart` once that PR is merged and the contract regenerated.
 const _prefsTable = 'notification_prefs';
 const _userId = 'user_id';
@@ -15,6 +15,7 @@ const _level = 'level';
 const _quietHours = 'quiet_hours';
 const _hideAmounts = 'hide_amounts';
 const _paymentReminderDays = 'payment_reminder_days';
+const _weeklyDigest = 'weekly_digest';
 const _updatedAt = 'updated_at';
 
 /// [PushRemote] on the RPCs `register_device_token` /
@@ -83,7 +84,8 @@ class SupabasePushRemote implements PushRemote {
       final rows = await client
           .from(_prefsTable)
           .select(
-            '$_level, $_quietHours, $_hideAmounts, $_paymentReminderDays',
+            '$_level, $_quietHours, $_hideAmounts, '
+            '$_paymentReminderDays, $_weeklyDigest',
           )
           .eq(_groupId, groupId);
       if (rows.isEmpty) return const Ok(NotificationPrefs());
@@ -97,6 +99,7 @@ class SupabasePushRemote implements PushRemote {
             final int d when reminderDayChoices.contains(d) => d,
             _ => null,
           },
+          weeklyDigest: r[_weeklyDigest] == true,
         ),
       );
     } on Object catch (e) {
@@ -122,6 +125,7 @@ class SupabasePushRemote implements PushRemote {
         _quietHours: prefs.quietHours?.toJson(),
         _hideAmounts: prefs.hideAmounts,
         _paymentReminderDays: prefs.paymentReminderDays,
+        _weeklyDigest: prefs.weeklyDigest,
         _updatedAt: updatedAt.toUtc().toIso8601String(),
       }, onConflict: '$_userId,$_groupId');
       return const Ok(null);
