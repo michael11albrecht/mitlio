@@ -38,11 +38,11 @@ jobs:
           {
             echo '## supabase db push --dry-run'
             echo '```'
-            supabase db push --dry-run 2>&1
+            supabase db push --remote --dry-run 2>&1
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Apply migrations
-        run: supabase db push --yes
+        run: supabase db push --remote --yes
       - name: Deploy Edge Functions
         run: |
           # Every directory with an index.ts; _shared and tests hold no entry point.
