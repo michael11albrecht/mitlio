@@ -59,7 +59,7 @@ jobs:
             name="$(basename "$dir")"
             [ -f "${dir}index.ts" ] || continue
             echo "Deploying $name"
-            supabase functions deploy "$name" --use-api
+            supabase functions deploy "$name" --use-api --yes
           done
       - name: Set fuel-prices CORS allowlist (public web origins, not a secret)
         env:
