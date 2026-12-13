@@ -1,6 +1,7 @@
 # Nightly full mutation run on packages/domain (P8-T08). Uploads the report and files at most
-# 3 `agent-ready` issues (one per file with surviving mutants). Never labels `agent-implement`,
-# so nothing runs without the owner. agent-fix-ci is deliberately not part of this.
+# 3 `agent-ready` issues (one per file with surviving mutants) and labels new ones `agent-implement`
+# with the agent GitHub App token (GITHUB_TOKEN label events do not trigger workflows), so agent-implement
+# picks them up (daily cap AGENT_DAILY_LIMIT applies). agent-fix-ci is deliberately not part of this.
 name: mutation-nightly
 on:
   schedule:
@@ -39,9 +40,15 @@ jobs:
           name: mutation-report
           path: build/mutation/report
           if-no-files-found: warn
+      - name: GitHub App token # label events from GITHUB_TOKEN do not trigger agent-implement
+        id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_KEY }}
       - name: File survivor issues
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           python3 - <<'PY'
           import subprocess, json, os, re, sys
@@ -120,7 +127,7 @@ jobs:
                       print(f"updated #{n}: {title}")
                   else:
                       print("created:", gh("issue", "create", "--title", title, "--body", body,
-                                           "--label", "agent-ready").strip())
+                                           "--label", "agent-ready", "--label", "agent-implement").strip())
               except RuntimeError:
                   failures += 1
           if failures:
