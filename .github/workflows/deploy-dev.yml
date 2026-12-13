@@ -67,10 +67,10 @@ jobs:
           # preflight has no Access-Control headers and the browser blocks the request.
           # Override with the repo/environment variable FUEL_ALLOWED_ORIGINS (e.g. once the domain is live).
           FUEL_ALLOWED_ORIGINS: ${{ vars.FUEL_ALLOWED_ORIGINS || 'https://mitlio.web.app,https://mitlio.de,https://www.mitlio.de' }}
-        run: supabase secrets set "FUEL_ALLOWED_ORIGINS=$FUEL_ALLOWED_ORIGINS"
+        run: supabase secrets set --yes "FUEL_ALLOWED_ORIGINS=$FUEL_ALLOWED_ORIGINS"
       - name: Smoke check (local and remote migrations match)
         run: |
-          supabase migration list | tee migrations.txt
+          supabase migration list --remote | tee migrations.txt
           # Rows are "local | remote | time"; a row with a version in only one column is drift.
           bad="$(awk -F'|' '$0 ~ /[0-9]/ && NF >= 3 { l=$1; r=$2; gsub(/[ \t]/, "", l); gsub(/[ \t]/, "", r); if (l != r) print }' migrations.txt)"
           if [ -n "$bad" ]; then
