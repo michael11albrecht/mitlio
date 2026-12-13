@@ -37,8 +37,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           USER_LOGIN: ${{ github.event.sender.login }}
+          SENDER_TYPE: ${{ github.event.sender.type }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
         run: |
-          role=$(gh api "repos/${GITHUB_REPOSITORY}/collaborators/${USER_LOGIN}/permission" --jq .role_name)
+          # The agent App files mutation-survivor issues with the label already set (mutation-nightly).
+          # Bots are not collaborators, so accept a [bot] sender only when it also authored the issue.
+          if [ "$SENDER_TYPE" = Bot ] && [ "$USER_LOGIN" = "$ISSUE_AUTHOR" ] && [[ "$USER_LOGIN" == *"[bot]" ]]; then
+            role=admin
+          else
+            role=$(gh api "repos/${GITHUB_REPOSITORY}/collaborators/${USER_LOGIN}/permission" --jq .role_name)
+          fi
           echo "labeler=${USER_LOGIN} role=${role}"
           if [ "$role" = admin ] || [ "$role" = maintain ]; then
             echo "allowed=true" >> "$GITHUB_OUTPUT"
