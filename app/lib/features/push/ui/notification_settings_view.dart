@@ -101,7 +101,7 @@ class _Ready extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return ListView(
-      padding: Spacing.screen,
+      padding: Spacing.screenOf(context),
       children: [
         if (!state.pushAvailable)
           Padding(

@@ -13,9 +13,10 @@ void main() {
     (tester, _, _) async {
       await expectAccessible(tester);
       // The title is a header for screen readers.
+      final title = l10nOf(tester).onboardingTitle;
       expect(
-        tester.getSemantics(find.text('Willkommen bei mitlio')),
-        matchesSemantics(isHeader: true, label: 'Willkommen bei mitlio'),
+        tester.getSemantics(find.text(title)),
+        matchesSemantics(isHeader: true, label: title),
       );
     },
   );

@@ -38,7 +38,7 @@ class DeleteMyDataView extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.deleteMyDataTitle)),
       body: ListView(
-        padding: Spacing.screen,
+        padding: Spacing.screenOf(context),
         children: [
           Semantics(
             header: true,

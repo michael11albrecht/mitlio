@@ -153,7 +153,7 @@ class _RidesBodyState extends State<_RidesBody> {
     final entries = state.monthEntries.reversed.toList();
     final plan = state.settlementPlan;
     return ListView(
-      padding: Spacing.screen,
+      padding: Spacing.screenOf(context),
       children: [
         if (state.quick != null)
           QuickLogCard(groupId: groupId, state: state, vm: vm),

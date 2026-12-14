@@ -59,7 +59,9 @@ void main() {
         await expectAccessible(tester);
         expect(
           tester.getSemantics(find.byType(TextButton).first).label,
-          endsWith('Wochenende in den Bergen wiederherstellen'),
+          endsWith(
+            l10nOf(tester).groupRestoreLabel('Wochenende in den Bergen'),
+          ),
         );
       },
     );

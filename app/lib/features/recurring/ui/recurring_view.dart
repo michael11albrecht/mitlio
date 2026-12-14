@@ -38,7 +38,7 @@ class RecurringView extends ConsumerWidget {
           message: l10n.recurringEmpty,
         ),
         final RecurringLoaded loaded => ListView(
-          padding: Spacing.screen,
+          padding: Spacing.screenOf(context),
           children: [
             for (final rule in loaded.rules)
               _RuleTile(rule: rule, loaded: loaded, vm: vm),
