@@ -32,7 +32,7 @@ class SettingsView extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
-        padding: Spacing.screen,
+        padding: Spacing.screenOf(context),
         children: [
           ListTile(
             leading: const Icon(Icons.person_outline),
