@@ -79,6 +79,7 @@ h1 {
   font-size: clamp(1.75rem, 6vw, 2.5rem);
   line-height: 1.15;
   margin: 0 0 var(--space-4);
+  text-wrap: balance;
 }
 
 .lead {
@@ -140,6 +141,13 @@ h1 {
 .prose ul,
 .prose ol {
   margin: 0 0 var(--space-4);
+}
+
+/* Cap the measure: the 42rem column runs to ~90 German characters per line; 56ch is about 75. */
+.prose p,
+.prose li {
+  max-width: 56ch;
+  text-wrap: pretty;
 }
 
 .prose li {
