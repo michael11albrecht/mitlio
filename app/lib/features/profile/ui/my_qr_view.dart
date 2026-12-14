@@ -52,7 +52,7 @@ class MyQrBody extends ConsumerWidget {
         message: l10n.myQrNoIbanMessage,
       ),
       MyQrLoaded(:final name, :final payload) => ListView(
-        padding: Spacing.screen,
+        padding: Spacing.screenOf(context),
         children: [
           Center(
             // Black on white in both themes, like every payment QR.

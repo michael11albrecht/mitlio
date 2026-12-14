@@ -43,7 +43,7 @@ class ArchivedGroupsView extends ConsumerWidget {
         GroupsLoading() => const Center(child: CircularProgressIndicator()),
         GroupsFailure() => ErrorState(onRetry: vm.retry),
         GroupsLoaded(:final groups) => ListView.separated(
-          padding: Spacing.screen,
+          padding: Spacing.screenOf(context),
           itemCount: groups.length,
           separatorBuilder: (_, _) => const SizedBox(height: Spacing.sm),
           itemBuilder: (context, i) {

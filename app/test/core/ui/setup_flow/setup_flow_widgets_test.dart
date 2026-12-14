@@ -335,7 +335,10 @@ void main() {
       () => const SetupProgressBar(current: 2, total: 5),
       (tester, _, _) async {
         await expectAccessible(tester);
-        expect(find.text('Schritt 2 von 5'), findsOneWidget);
+        expect(
+          find.text(l10nOf(tester).setupStepProgress(2, 5)),
+          findsOneWidget,
+        );
       },
     );
   });

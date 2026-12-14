@@ -117,7 +117,7 @@ class _Lists extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final money = MoneyFormat.of(context);
     return ListView(
-      padding: Spacing.screen,
+      padding: Spacing.screenOf(context),
       children: [
         _Header(l10n.ridesVehicles),
         if (state.vehicles.isEmpty) _Muted(l10n.ridesVehiclesEmpty),

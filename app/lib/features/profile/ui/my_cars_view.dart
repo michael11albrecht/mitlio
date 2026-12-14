@@ -56,7 +56,7 @@ class MyCarsView extends ConsumerWidget {
           action: FilledButton(onPressed: add, child: Text(l10n.carsAdd)),
         ),
         MyCarsLoaded(:final cars) => ListView(
-          padding: Spacing.screen,
+          padding: Spacing.screenOf(context),
           children: [
             for (final car in cars)
               Card(

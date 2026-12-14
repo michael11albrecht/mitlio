@@ -104,7 +104,7 @@ class _Loaded extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return ListView(
-      padding: Spacing.screen,
+      padding: Spacing.screenOf(context),
       children: [
         if (state.isSettled) ...[
           _SettledBanner(
