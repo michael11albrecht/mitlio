@@ -22,6 +22,12 @@ abstract final class Spacing {
     horizontal: gutter,
     vertical: md,
   );
+
+  /// [screen] plus the bottom system inset (home indicator). A scrollable with
+  /// an explicit `padding` does not add the inset itself, so its last row would
+  /// stop short of clearing it.
+  static EdgeInsets screenOf(BuildContext context) =>
+      screen + EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom);
 }
 
 /// Corner radii.
