@@ -82,6 +82,17 @@ h1 {
   text-wrap: balance;
 }
 
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* The browser default (#757575) is 4.0:1 on the dark background, below WCAG AA. */
+::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
 .lead {
   font-size: 1.125rem;
   color: var(--color-text-muted);
