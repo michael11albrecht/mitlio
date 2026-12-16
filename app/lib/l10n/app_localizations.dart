@@ -5405,6 +5405,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Wiederkehrende Ausgaben konnten nicht geprüft werden. {reason}'**
   String recurringCheckFailed(String reason);
+
+  /// No description provided for @screenshotSharePrompt.
+  ///
+  /// In de, this message translates to:
+  /// **'Lieber als Text teilen? Dann kann jeder es direkt lesen.'**
+  String get screenshotSharePrompt;
+
+  /// No description provided for @screenshotShareAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilen'**
+  String get screenshotShareAction;
+
+  /// No description provided for @screenshotFeedbackPrompt.
+  ///
+  /// In de, this message translates to:
+  /// **'Stimmt etwas nicht? Schreib uns kurz.'**
+  String get screenshotFeedbackPrompt;
+
+  /// No description provided for @screenshotFeedbackAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Feedback'**
+  String get screenshotFeedbackAction;
 }
 
 class _AppLocalizationsDelegate

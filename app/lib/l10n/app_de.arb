@@ -2256,5 +2256,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "screenshotSharePrompt": "Lieber als Text teilen? Dann kann jeder es direkt lesen.",
+  "screenshotShareAction": "Teilen",
+  "screenshotFeedbackPrompt": "Stimmt etwas nicht? Schreib uns kurz.",
+  "screenshotFeedbackAction": "Feedback"
 }

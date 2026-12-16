@@ -28,6 +28,7 @@ import 'package:mitlio/debug/handlers/rare_flows.dart';
 import 'package:mitlio/debug/handlers/recurring.dart';
 import 'package:mitlio/debug/handlers/rides.dart';
 import 'package:mitlio/debug/handlers/routes.dart';
+import 'package:mitlio/debug/handlers/screenshot.dart';
 import 'package:mitlio/debug/handlers/settle.dart';
 import 'package:mitlio/debug/handlers/setup.dart';
 import 'package:mitlio/debug/handlers/share.dart';
@@ -136,6 +137,7 @@ void registerDebugDrive(ProviderContainer container) {
     ...personalDriveHandlers(container),
     ...myQrDriveHandlers(container),
     ...feedbackDriveHandlers(container),
+    ...screenshotDriveHandlers(container),
     ...profilePhotoDriveHandlers(container),
     ...rareFlowsDriveHandlers(container),
     ...recurringDriveHandlers(container),

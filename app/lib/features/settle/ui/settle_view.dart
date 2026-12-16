@@ -14,6 +14,7 @@ import 'package:mitlio/core/widgets/undo_snack_bar.dart';
 import 'package:mitlio/features/profile/ui/entry_card_view_model.dart'
     show EntryCard;
 import 'package:mitlio/features/profile/ui/setup_entry_card.dart';
+import 'package:mitlio/features/screenshot/ui/screenshot_share_offer.dart';
 import 'package:mitlio/features/settle/ui/settle_view_model.dart';
 import 'package:mitlio/features/settle/ui/transfer_sheet.dart';
 import 'package:mitlio/features/support/ui/support_prompt_line.dart';
@@ -46,27 +47,33 @@ class SettleView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final vm = ref.read(settleViewModelProvider(groupId).notifier);
     final state = ref.watch(settleViewModelProvider(groupId));
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.settleTitle),
-        actions: [
-          if (state is SettleLoaded && !state.isSettled)
-            IconButton(
-              tooltip: l10n.settleShare,
-              icon: const Icon(Icons.ios_share),
-              onPressed: () => unawaited(_share(context, vm, state.currency)),
-            ),
-        ],
-      ),
-      body: switch (state) {
-        SettleLoading() => const Center(child: CircularProgressIndicator()),
-        SettleFailure() => ErrorState(onRetry: vm.retry),
-        final SettleLoaded loaded => _Loaded(
-          groupId: groupId,
-          state: loaded,
-          vm: vm,
+    final money = MoneyFormat.of(context);
+    return ScreenshotShareOffer(
+      text: state is SettleLoaded
+          ? vm.summary((cents) => money.format(cents, state.currency))
+          : null,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.settleTitle),
+          actions: [
+            if (state is SettleLoaded && !state.isSettled)
+              IconButton(
+                tooltip: l10n.settleShare,
+                icon: const Icon(Icons.ios_share),
+                onPressed: () => unawaited(_share(context, vm, state.currency)),
+              ),
+          ],
         ),
-      },
+        body: switch (state) {
+          SettleLoading() => const Center(child: CircularProgressIndicator()),
+          SettleFailure() => ErrorState(onRetry: vm.retry),
+          final SettleLoaded loaded => _Loaded(
+            groupId: groupId,
+            state: loaded,
+            vm: vm,
+          ),
+        },
+      ),
     );
   }
 }

@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mitlio/core/repository_error.dart';
+import 'package:mitlio/debug/fakes/fake_screenshot_events.dart';
 import 'package:mitlio/features/balances/ui/balances_view.dart';
+import 'package:mitlio/features/screenshot/data/screenshot_providers.dart';
 import 'package:mitlio/features/settle/ui/settle_view.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -286,6 +288,27 @@ void main() {
     await pumpMitlio(tester, app, location: route());
     await tester.tap(find.byTooltip('Zusammenfassung teilen'));
     await tester.pumpAndSettle();
+    expect(app.share.shared, [
+      'Trip: Ben → Anna 10,00\u00a0€, Chiara → Anna 10,00\u00a0€',
+    ]);
+  });
+
+  phoneTest('a screenshot offers the same summary as text', (tester) async {
+    final events = FakeScreenshotEvents();
+    await pumpMitlio(
+      tester,
+      app,
+      location: route(),
+      extra: [screenshotEventsProvider.overrideWithValue(events)],
+    );
+    events.trigger();
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Lieber als Text teilen? Dann kann jeder es direkt lesen.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Teilen'));
+    await tester.pump();
     expect(app.share.shared, [
       'Trip: Ben → Anna 10,00\u00a0€, Chiara → Anna 10,00\u00a0€',
     ]);
