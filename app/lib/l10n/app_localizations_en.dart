@@ -3321,4 +3321,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String recurringCheckFailed(String reason) {
     return 'Recurring expenses could not be checked. $reason';
   }
+
+  @override
+  String get screenshotSharePrompt =>
+      'Share as text instead? Everyone can read it right away.';
+
+  @override
+  String get screenshotShareAction => 'Share';
+
+  @override
+  String get screenshotFeedbackPrompt => 'Something off? Tell us.';
+
+  @override
+  String get screenshotFeedbackAction => 'Feedback';
 }

@@ -3338,4 +3338,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String recurringCheckFailed(String reason) {
     return 'Wiederkehrende Ausgaben konnten nicht geprüft werden. $reason';
   }
+
+  @override
+  String get screenshotSharePrompt =>
+      'Lieber als Text teilen? Dann kann jeder es direkt lesen.';
+
+  @override
+  String get screenshotShareAction => 'Teilen';
+
+  @override
+  String get screenshotFeedbackPrompt =>
+      'Stimmt etwas nicht? Schreib uns kurz.';
+
+  @override
+  String get screenshotFeedbackAction => 'Feedback';
 }

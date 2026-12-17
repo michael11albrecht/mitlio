@@ -1735,5 +1735,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "screenshotSharePrompt": "Share as text instead? Everyone can read it right away.",
+  "screenshotShareAction": "Share",
+  "screenshotFeedbackPrompt": "Something off? Tell us.",
+  "screenshotFeedbackAction": "Feedback"
 }

@@ -20,6 +20,7 @@ import 'package:mitlio/db/app_database.dart';
 import 'package:mitlio/db/database_provider.dart';
 import 'package:mitlio/debug/debug_drive.dart';
 import 'package:mitlio/debug/fakes/fake_feedback_service.dart';
+import 'package:mitlio/debug/fakes/fake_screenshot_events.dart';
 import 'package:mitlio/features/feedback/data/feedback_providers.dart';
 import 'package:mitlio/features/feedback/data/services/feedback_service.dart';
 import 'package:mitlio/features/feedback/data/services/screenshot_picker.dart';
@@ -41,6 +42,8 @@ import 'package:mitlio/features/rides/ui/commute_template_view_model.dart';
 import 'package:mitlio/features/rides/ui/month_settle_flow_view_model.dart';
 import 'package:mitlio/features/routes/data/repositories/route_providers.dart';
 import 'package:mitlio/features/routes/data/services/route_distance_service.dart';
+import 'package:mitlio/features/screenshot/data/screenshot_providers.dart';
+import 'package:mitlio/features/screenshot/data/services/screenshot_events.dart';
 import 'package:mitlio/features/sync/data/sync_providers.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
@@ -125,6 +128,11 @@ Future<void> main() async {
         screenshotPickerProvider.overrideWithValue(
           ImagePickerScreenshotPicker(),
         ),
+      // "Share a link instead" after a screenshot: Android 14+ and iOS only.
+      if (Platform.isAndroid || Platform.isIOS)
+        screenshotEventsProvider.overrideWithValue(ChannelScreenshotEvents())
+      else if (kDebugMode)
+        screenshotEventsProvider.overrideWithValue(FakeScreenshotEvents()),
       // The guided flows DebugDrive can drive (`ext.mitlio.setup.*`).
       setupFlowConfigsProvider.overrideWithValue({
         profileSetupFlow.id: profileSetupFlow,
