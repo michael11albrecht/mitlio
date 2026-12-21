@@ -2260,5 +2260,11 @@
   "screenshotSharePrompt": "Lieber als Text teilen? Dann kann jeder es direkt lesen.",
   "screenshotShareAction": "Teilen",
   "screenshotFeedbackPrompt": "Stimmt etwas nicht? Schreib uns kurz.",
-  "screenshotFeedbackAction": "Feedback"
+  "screenshotFeedbackAction": "Feedback",
+  "routeMyLocation": "Mein Standort",
+  "routeMyLocationLabel": "Mein Standort",
+  "routeLocating": "Dein Standort wird bestimmt …",
+  "routeLocationDenied": "Ohne Freigabe für den Standort geht das nicht. Du kannst den Ort auch eintippen.",
+  "routeLocationBlocked": "Der Standort ist für mitlio gesperrt. Erlaube ihn in den Einstellungen deines Handys oder tippe den Ort ein.",
+  "routeLocationUnavailable": "Dein Standort konnte nicht bestimmt werden. Prüfe, ob die Ortung an ist, oder tippe den Ort ein."
 }

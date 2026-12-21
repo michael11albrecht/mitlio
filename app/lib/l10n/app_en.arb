@@ -1739,5 +1739,11 @@
   "screenshotSharePrompt": "Share as text instead? Everyone can read it right away.",
   "screenshotShareAction": "Share",
   "screenshotFeedbackPrompt": "Something off? Tell us.",
-  "screenshotFeedbackAction": "Feedback"
+  "screenshotFeedbackAction": "Feedback",
+  "routeMyLocation": "My location",
+  "routeMyLocationLabel": "My location",
+  "routeLocating": "Finding your location …",
+  "routeLocationDenied": "That needs permission for your location. You can also type the place.",
+  "routeLocationBlocked": "Location is blocked for mitlio. Allow it in your phone's settings or type the place.",
+  "routeLocationUnavailable": "Your location could not be found. Check that location is on, or type the place."
 }

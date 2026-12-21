@@ -63,6 +63,18 @@ Map<String, DriveHandler> routeDriveHandlers(ProviderContainer c) {
       await model.pick(RouteField.end, to);
       return snapshot(model);
     },
+    'route.myLocation': (p) async {
+      final field = RouteField.values.asNameMap()[p['field'] ?? 'start'];
+      if (field == null) return invalidParams('param field (start or end)');
+      final model = vm();
+      final place = await model.useMyLocation(field, label: 'Mein Standort');
+      await Future<void>.delayed(Duration.zero);
+      return {
+        ...snapshot(model),
+        'found': place != null,
+        'locationProblem': model.current.locationProblem?.name,
+      };
+    },
     'route.manualEdit': (_) async {
       final model = vm()..noteManualEdit();
       return snapshot(model);

@@ -32,8 +32,10 @@ abstract interface class LocationService {
   /// "in meiner Nähe" action.
   bool get isSupported;
 
-  /// Asks for the permission now (if needed) and returns the position.
-  Future<LocationResult> current();
+  /// Asks for the permission now (if needed) and returns the position. The
+  /// default is coarse (nearby fuel prices); [precise] asks for the best fix
+  /// (a route start: a few hundred metres off would change the distance).
+  Future<LocationResult> current({bool precise = false});
 }
 
 /// Default where no location plugin runs (the Linux test harness, tests):
@@ -45,7 +47,8 @@ class NoLocationService implements LocationService {
   bool get isSupported => false;
 
   @override
-  Future<LocationResult> current() async => const LocationUnavailable();
+  Future<LocationResult> current({bool precise = false}) async =>
+      const LocationUnavailable();
 }
 
 /// Test fake: a scripted answer and a counter of how often it was asked.
@@ -57,12 +60,16 @@ class FakeLocationService implements LocationService {
   LocationResult result;
   int asked = 0;
 
+  /// Whether the last ask wanted a precise fix.
+  bool? lastPrecise;
+
   @override
   bool get isSupported => true;
 
   @override
-  Future<LocationResult> current() async {
+  Future<LocationResult> current({bool precise = false}) async {
     asked++;
+    lastPrecise = precise;
     return result;
   }
 }

@@ -101,7 +101,12 @@ Notes for the policy text:
 - On the ride only the **distance** is stored (as before). The place labels are never synced to the group.
 - Saved places ("Zuhause", "Arbeit": label and coordinates) stay on the device in the local-only table
   `local_places`; they are never synced and are removed by "Alle meine Daten löschen" (`docs/data-deletion.md`).
-- Suggestions need no location permission and no GPS.
+- Suggestions need no location permission and no GPS. **"Mein Standort"** (start or end of the route) asks for the
+  device position **only after that tap**, as precisely as the phone gives it (high accuracy, foreground only, 15 s
+  limit); the permission dialog appears then. The position is not stored and not synced. It is used as the place
+  "Mein Standort" and, like any other picked place, its coordinates go with the distance request through our proxy to
+  the routing provider. **OWNER: the privacy page (`web/src/i18n/legal.ts`, "grob / gerundet") and the store privacy
+  answers (`docs/store-listing.md`, location) still describe coarse location only and need updating before release.**
 - Provider data credit shown in the app: "Karten- und Routendaten © OpenStreetMap-Mitwirkende, via openrouteservice"
   (or "via Geoapify").
 - No cookies, no identifiers, no tracking SDKs involved. API: `docs/route-distance-api.md`.
