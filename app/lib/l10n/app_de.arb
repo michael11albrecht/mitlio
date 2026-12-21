@@ -758,6 +758,7 @@
   "tripEnergyFuel": "Benzin / Diesel",
   "tripEnergyElectric": "Strom",
   "tripConsumptionLabel": "Verbrauch",
+  "tripConsumptionEstimateHint": "Ø-Wert, pass ihn an dein Auto an",
   "tripUnitLitersPer100": "l/100 km",
   "tripUnitKwhPer100": "kWh/100 km",
   "tripPriceFuelLabel": "Preis pro Liter",

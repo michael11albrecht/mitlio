@@ -84,6 +84,18 @@ class _TripFormViewState extends ConsumerState<TripFormView> {
     _title.text = inputs.title;
   }
 
+  /// After an energy switch: the field shows the new average while the
+  /// value is still the estimate.
+  void _syncEstimatedConsumption(String decimalSeparator) {
+    final s = ref.read(tripFormViewModelProvider(widget.groupId));
+    if (s is TripFormLoaded && s.inputs.consumptionEstimated) {
+      _consumption.text = s.inputs.consumption.replaceAll(
+        '.',
+        decimalSeparator,
+      );
+    }
+  }
+
   /// A price from the fuel chips: into the field and the ViewModel.
   void _fillPrice(
     int milli,
@@ -338,7 +350,12 @@ class _TripFormViewState extends ConsumerState<TripFormView> {
                       ),
                     ],
                     selected: {inputs.energy},
-                    onSelectionChanged: (v) => vm.setEnergy(v.first),
+                    onSelectionChanged: (v) {
+                      vm.setEnergy(v.first);
+                      _syncEstimatedConsumption(
+                        MoneyFormat.of(context).decimalSeparator,
+                      );
+                    },
                   ),
                   gap(),
                   _NumberField(
@@ -353,6 +370,9 @@ class _TripFormViewState extends ConsumerState<TripFormView> {
                           ? l10n.tripUnitKwhPer100
                           : l10n.tripUnitLitersPer100,
                     ),
+                    helper: inputs.consumptionEstimated
+                        ? l10n.tripConsumptionEstimateHint
+                        : null,
                     onChanged: vm.setConsumption,
                   ),
                   gap(),
@@ -453,6 +473,7 @@ class _NumberField extends StatelessWidget {
     required this.suffix,
     required this.error,
     required this.onChanged,
+    this.helper,
     this.autofocus = false,
     this.large = false,
   });
@@ -461,6 +482,7 @@ class _NumberField extends StatelessWidget {
   final String label;
   final String suffix;
   final String? error;
+  final String? helper;
   final ValueChanged<String> onChanged;
   final bool autofocus;
   final bool large;
@@ -483,6 +505,7 @@ class _NumberField extends StatelessWidget {
           labelText: label,
           suffixText: suffix,
           errorText: error,
+          helperText: helper,
         ),
       ),
     );

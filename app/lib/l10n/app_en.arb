@@ -565,6 +565,7 @@
   "tripEnergyFuel": "Petrol / diesel",
   "tripEnergyElectric": "Electric",
   "tripConsumptionLabel": "Consumption",
+  "tripConsumptionEstimateHint": "Average value, adjust it to your car",
   "tripUnitLitersPer100": "l/100 km",
   "tripUnitKwhPer100": "kWh/100 km",
   "tripPriceFuelLabel": "Price per litre",

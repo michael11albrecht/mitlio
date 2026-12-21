@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mitlio/core/providers.dart';
 import 'package:mitlio/core/repository_error.dart';
+import 'package:mitlio/core/trip_defaults.dart';
 import 'package:mitlio/features/expenses/data/expense_revision.dart';
 import 'package:mitlio/features/expenses/data/repositories/expenses_providers.dart';
 import 'package:mitlio/features/expenses/data/repositories/expenses_repository.dart';
@@ -139,6 +140,51 @@ void main() {
       expect(eval().cost, isNull);
       expect(eval().blocker, TripBlocker.needsInput);
       expect(vm().debugSnapshot()['status'], 'incomplete');
+    });
+
+    test('consumption starts as a marked average estimate', () async {
+      await open();
+      expect(loaded().inputs.consumption, defaultFuelConsumption);
+      expect(loaded().inputs.consumptionEstimated, isTrue);
+      vm()
+        ..setDistance('250')
+        ..setPrice('1.799');
+      expect(eval().cost, isNotNull);
+    });
+
+    test('typing consumption ends the estimate', () async {
+      await open();
+      vm().setConsumption('6,5');
+      expect(loaded().inputs.consumptionEstimated, isFalse);
+    });
+
+    test('the estimate follows the energy until the user edits it', () async {
+      await open();
+      vm().setEnergy(TripEnergy.electric);
+      expect(loaded().inputs.consumption, defaultElectricConsumption);
+      expect(loaded().inputs.consumptionEstimated, isTrue);
+      vm().setEnergy(TripEnergy.fuel);
+      expect(loaded().inputs.consumption, defaultFuelConsumption);
+      vm()
+        ..setConsumption('9')
+        ..setEnergy(TripEnergy.electric);
+      expect(loaded().inputs.consumption, '9');
+    });
+
+    test('the last trip consumption wins over the estimate', () async {
+      await open();
+      vm()
+        ..setDistance('10')
+        ..setConsumption('5,5')
+        ..setPrice('1,5');
+      ok(await vm().save(fallbackTitle: 'Fahrt'));
+      final next = ProviderContainer(overrides: overrides());
+      addTearDown(next.dispose);
+      next.listen(tripFormViewModelProvider(grp.id), (_, _) {});
+      await pumpEventQueue();
+      final s = next.read(tripFormViewModelProvider(grp.id)) as TripFormLoaded;
+      expect(s.inputs.consumption, '5.5');
+      expect(s.inputs.consumptionEstimated, isFalse);
     });
 
     test('first member drives, the others ride along', () async {

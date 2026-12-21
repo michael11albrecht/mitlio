@@ -6,6 +6,7 @@ import 'package:mitlio/core/decimal_parser.dart';
 import 'package:mitlio/core/json_map.dart';
 import 'package:mitlio/core/providers.dart';
 import 'package:mitlio/core/repository_error.dart';
+import 'package:mitlio/core/trip_defaults.dart';
 import 'package:mitlio/features/expenses/data/repositories/expenses_providers.dart';
 import 'package:mitlio/features/expenses/data/repositories/expenses_repository.dart';
 import 'package:mitlio/features/groups/data/repositories/groups_providers.dart';
@@ -65,6 +66,7 @@ final class TripInputs {
     this.energy = TripEnergy.fuel,
     this.useKmRate = false,
     this.consumption = '',
+    this.consumptionEstimated = false,
     this.price = '',
     this.wear = '',
     this.kmRate = '',
@@ -86,6 +88,9 @@ final class TripInputs {
 
   /// Litres or kWh per 100 km.
   final String consumption;
+
+  /// [consumption] is the average default, not the user's value.
+  final bool consumptionEstimated;
 
   /// Per litre or kWh.
   final String price;
@@ -112,6 +117,7 @@ final class TripInputs {
     TripEnergy? energy,
     bool? useKmRate,
     String? consumption,
+    bool? consumptionEstimated,
     String? price,
     String? wear,
     String? kmRate,
@@ -127,6 +133,7 @@ final class TripInputs {
     energy: energy ?? this.energy,
     useKmRate: useKmRate ?? this.useKmRate,
     consumption: consumption ?? this.consumption,
+    consumptionEstimated: consumptionEstimated ?? this.consumptionEstimated,
     price: price ?? this.price,
     wear: wear ?? this.wear,
     kmRate: kmRate ?? this.kmRate,
@@ -144,6 +151,7 @@ final class TripInputs {
     'energy': energy.name,
     'useKmRate': useKmRate,
     'consumption': consumption,
+    'consumptionEstimated': consumptionEstimated,
     'price': price,
     'wear': wear,
     'kmRate': kmRate,
@@ -438,7 +446,12 @@ class TripFormViewModel extends Notifier<TripFormState> {
     return _loaded(
       group,
       seats,
-      TripInputs(driverId: seats[0].id, passengerIds: {seats[1].id}),
+      TripInputs(
+        driverId: seats[0].id,
+        passengerIds: {seats[1].id},
+        consumption: defaultFuelConsumption,
+        consumptionEstimated: true,
+      ),
     );
   }
 
@@ -511,6 +524,10 @@ class TripFormViewModel extends Notifier<TripFormState> {
       driverCounts: last?.driverCounts ?? true,
       roundTrip: last?.roundTrip ?? false,
       energy: last?.energy ?? TripEnergy.fuel,
+      consumption: last?.energy == TripEnergy.electric
+          ? defaultElectricConsumption
+          : defaultFuelConsumption,
+      consumptionEstimated: true,
     );
     return switch (last?.mode) {
       Consumption(
@@ -520,6 +537,7 @@ class TripFormViewModel extends Notifier<TripFormState> {
       ) =>
         base.copyWith(
           consumption: _milliText(consumptionMilliPer100km),
+          consumptionEstimated: false,
           price: _milliText(pricePerUnitMilli),
           wear: wearMilliPerKm == 0 ? '' : _milliText(wearMilliPerKm),
         ),
@@ -563,11 +581,24 @@ class TripFormViewModel extends Notifier<TripFormState> {
   void setDistance(String text) => _edit((i) => i.copyWith(distance: text));
   void setRoundTrip({required bool value}) =>
       _edit((i) => i.copyWith(roundTrip: value));
-  void setEnergy(TripEnergy energy) => _edit((i) => i.copyWith(energy: energy));
+  void setEnergy(TripEnergy energy) => _edit(
+    (i) => i.copyWith(
+      energy: energy,
+      consumption: i.consumptionEstimated
+          ? _defaultConsumption(energy)
+          : i.consumption,
+    ),
+  );
+
+  static String _defaultConsumption(TripEnergy energy) =>
+      energy == TripEnergy.electric
+      ? defaultElectricConsumption
+      : defaultFuelConsumption;
   void setUseKmRate({required bool value}) =>
       _edit((i) => i.copyWith(useKmRate: value));
-  void setConsumption(String text) =>
-      _edit((i) => i.copyWith(consumption: text));
+  void setConsumption(String text) => _edit(
+    (i) => i.copyWith(consumption: text, consumptionEstimated: false),
+  );
   void setPrice(String text) => _edit((i) => i.copyWith(price: text));
 
   /// Takes a fuel price from the chips (thousandths per litre) into the

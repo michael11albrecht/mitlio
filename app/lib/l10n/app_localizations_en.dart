@@ -893,6 +893,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripConsumptionLabel => 'Consumption';
 
   @override
+  String get tripConsumptionEstimateHint =>
+      'Average value, adjust it to your car';
+
+  @override
   String get tripUnitLitersPer100 => 'l/100 km';
 
   @override
