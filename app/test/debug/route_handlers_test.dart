@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mitlio/debug/debug_drive.dart';
 import 'package:mitlio/debug/fakes/fake_route_distance_service.dart';
 import 'package:mitlio/debug/handlers/routes.dart';
+import 'package:mitlio/features/fuel/data/repositories/fuel_providers.dart';
+import 'package:mitlio/features/fuel/data/services/location_service.dart';
 import 'package:mitlio/features/routes/data/route_models.dart';
 
 import '../helpers/fake_app.dart';
@@ -30,7 +32,12 @@ void main() {
 
   setUp(() {
     app = FakeApp();
-    container = app.container(extra: app.routeOverrides);
+    container = app.container(
+      extra: [
+        ...app.routeOverrides,
+        locationServiceProvider.overrideWithValue(app.location),
+      ],
+    );
     addTearDown(container.dispose);
     h = routeDriveHandlers(container);
   });
@@ -95,6 +102,22 @@ void main() {
     expect(r['failure'], 'offline');
     expect(r['meters'], isNull);
   });
+
+  test(
+    'route.myLocation picks the device position, or names the problem',
+    () async {
+      final found = await h['route.myLocation']!({'field': 'start'});
+      expect(found['found'], isTrue);
+      expect(found['start'], isNotNull);
+      expect(app.location.lastPrecise, isTrue);
+
+      await h['route.reset']!({});
+      app.location.result = const LocationDenied();
+      final denied = await h['route.myLocation']!({'field': 'end'});
+      expect(denied['found'], isFalse);
+      expect(denied['locationProblem'], 'denied');
+    },
+  );
 
   test('route.reset starts over', () async {
     await h['route.distance']!(_pair(_ka, _st));

@@ -67,6 +67,12 @@ class _RouteDistancePanelState extends ConsumerState<RouteDistancePanel> {
     if (picked != null) _controller(picked.field).text = picked.place.label;
   }
 
+  Future<void> _useMyLocation(RouteField field) async {
+    final label = AppLocalizations.of(context).routeMyLocationLabel;
+    final place = await _vm.useMyLocation(field, label: label);
+    if (place != null && mounted) _controller(field).text = place.label;
+  }
+
   Future<void> _save(RouteField field, PlaceKind kind) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -167,6 +173,17 @@ class _RouteDistancePanelState extends ConsumerState<RouteDistancePanel> {
                 : const ExcludeSemantics(child: Icon(Icons.check)),
           ),
         ),
+        if (s.canLocate && place == null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: s.locating != null
+                  ? null
+                  : () => unawaited(_useMyLocation(field)),
+              icon: const Icon(Icons.my_location_outlined),
+              label: Text(AppLocalizations.of(context).routeMyLocation),
+            ),
+          ),
         if (showSuggestions)
           for (final p in s.suggestions)
             ListTile(
@@ -264,10 +281,18 @@ class _RouteDistancePanelState extends ConsumerState<RouteDistancePanel> {
     };
   }
 
+  String? _locationProblemText(AppLocalizations l10n, RouteDistanceState s) =>
+      switch (s.locationProblem) {
+        null => null,
+        LocationProblem.denied => l10n.routeLocationDenied,
+        LocationProblem.blocked => l10n.routeLocationBlocked,
+        LocationProblem.unavailable => l10n.routeLocationUnavailable,
+      };
+
   Widget _status(BuildContext context, RouteDistanceState s) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final failure = _failureText(l10n, s);
+    final failure = _failureText(l10n, s) ?? _locationProblemText(l10n, s);
     final noMatches =
         s.searched &&
         s.suggestions.isEmpty &&
@@ -276,7 +301,9 @@ class _RouteDistancePanelState extends ConsumerState<RouteDistancePanel> {
     final meters = s.meters;
     final line =
         failure ??
-        (s.calculating
+        (s.locating != null
+            ? l10n.routeLocating
+            : s.calculating
             ? l10n.routeCalculating
             : noMatches
             ? l10n.routeNoMatches

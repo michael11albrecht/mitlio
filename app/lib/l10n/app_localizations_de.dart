@@ -3352,4 +3352,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get screenshotFeedbackAction => 'Feedback';
+
+  @override
+  String get routeMyLocation => 'Mein Standort';
+
+  @override
+  String get routeMyLocationLabel => 'Mein Standort';
+
+  @override
+  String get routeLocating => 'Dein Standort wird bestimmt …';
+
+  @override
+  String get routeLocationDenied =>
+      'Ohne Freigabe für den Standort geht das nicht. Du kannst den Ort auch eintippen.';
+
+  @override
+  String get routeLocationBlocked =>
+      'Der Standort ist für mitlio gesperrt. Erlaube ihn in den Einstellungen deines Handys oder tippe den Ort ein.';
+
+  @override
+  String get routeLocationUnavailable =>
+      'Dein Standort konnte nicht bestimmt werden. Prüfe, ob die Ortung an ist, oder tippe den Ort ein.';
 }

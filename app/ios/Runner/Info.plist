@@ -27,9 +27,9 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Um Spritpreise in deiner Nähe zu zeigen.</string>
+	<string>Um Spritpreise in deiner Nähe zu zeigen und deinen Standort als Start oder Ziel einer Strecke zu nutzen.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Um Spritpreise in deiner Nähe zu zeigen. mitlio nutzt deinen Standort nur, während die App geöffnet ist.</string>
+	<string>Um Spritpreise in deiner Nähe zu zeigen und deinen Standort als Start oder Ziel einer Strecke zu nutzen. mitlio nutzt deinen Standort nur, während die App geöffnet ist.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Damit du einen Screenshot als Anhang zu deinem Feedback auswählen kannst.</string>
 	<key>FlutterDeepLinkingEnabled</key>

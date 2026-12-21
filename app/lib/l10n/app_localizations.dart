@@ -5429,6 +5429,42 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Feedback'**
   String get screenshotFeedbackAction;
+
+  /// No description provided for @routeMyLocation.
+  ///
+  /// In de, this message translates to:
+  /// **'Mein Standort'**
+  String get routeMyLocation;
+
+  /// No description provided for @routeMyLocationLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Mein Standort'**
+  String get routeMyLocationLabel;
+
+  /// No description provided for @routeLocating.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Standort wird bestimmt …'**
+  String get routeLocating;
+
+  /// No description provided for @routeLocationDenied.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Freigabe für den Standort geht das nicht. Du kannst den Ort auch eintippen.'**
+  String get routeLocationDenied;
+
+  /// No description provided for @routeLocationBlocked.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Standort ist für mitlio gesperrt. Erlaube ihn in den Einstellungen deines Handys oder tippe den Ort ein.'**
+  String get routeLocationBlocked;
+
+  /// No description provided for @routeLocationUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Standort konnte nicht bestimmt werden. Prüfe, ob die Ortung an ist, oder tippe den Ort ein.'**
+  String get routeLocationUnavailable;
 }
 
 class _AppLocalizationsDelegate

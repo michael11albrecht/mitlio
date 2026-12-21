@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mitlio/core/providers.dart';
 import 'package:mitlio/db/database_provider.dart';
+import 'package:mitlio/features/fuel/data/repositories/fuel_providers.dart';
 import 'package:mitlio/features/routes/data/repositories/drift_places_repository.dart';
 import 'package:mitlio/features/routes/data/repositories/places_repository.dart';
 import 'package:mitlio/features/routes/data/repositories/route_distance_repository.dart';
@@ -14,7 +15,10 @@ final routeDistanceServiceProvider = Provider<RouteDistanceService>(
 );
 
 final routeDistanceRepositoryProvider = Provider<RouteDistanceRepository>(
-  (ref) => RouteDistanceRepository(ref.watch(routeDistanceServiceProvider)),
+  (ref) => RouteDistanceRepository(
+    ref.watch(routeDistanceServiceProvider),
+    location: ref.watch(locationServiceProvider),
+  ),
 );
 
 /// Drift by default; override with `FakePlacesRepository` in tests.

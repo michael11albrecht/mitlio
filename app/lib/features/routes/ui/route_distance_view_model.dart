@@ -14,6 +14,18 @@ export 'package:mitlio/features/routes/data/route_models.dart'
 /// Start or destination.
 enum RouteField { start, end }
 
+/// Why "Mein Standort" gave no position.
+enum LocationProblem {
+  /// The user said no to the permission.
+  denied,
+
+  /// Blocked for good: only the system settings help.
+  blocked,
+
+  /// No fix (location services off, no signal, timeout).
+  unavailable,
+}
+
 /// A one-way distance the form should write into its kilometre field.
 final class RouteFill {
   const RouteFill({required this.seq, required this.meters});
@@ -45,9 +57,19 @@ final class RouteDistanceState {
     this.manualOverride = false,
     this.saved = const [],
     this.fill,
+    this.canLocate = false,
+    this.locating,
+    this.locationProblem,
   });
 
   final bool available;
+
+  /// "Mein Standort" is offered (a build with a location plugin).
+  final bool canLocate;
+
+  /// The field whose position is being determined right now.
+  final RouteField? locating;
+  final LocationProblem? locationProblem;
   final PlaceSuggestion? start;
   final PlaceSuggestion? end;
 
@@ -116,6 +138,11 @@ final class RouteDistanceState {
     bool? manualOverride,
     List<SavedPlace>? saved,
     RouteFill? fill,
+    bool? canLocate,
+    RouteField? locating,
+    LocationProblem? locationProblem,
+    bool clearLocating = false,
+    bool clearLocationProblem = false,
     bool clearStart = false,
     bool clearEnd = false,
     bool clearFailure = false,
@@ -136,6 +163,11 @@ final class RouteDistanceState {
     manualOverride: manualOverride ?? this.manualOverride,
     saved: saved ?? this.saved,
     fill: fill ?? this.fill,
+    canLocate: canLocate ?? this.canLocate,
+    locating: clearLocating ? null : locating ?? this.locating,
+    locationProblem: clearLocationProblem
+        ? null
+        : locationProblem ?? this.locationProblem,
   );
 }
 
@@ -171,9 +203,13 @@ class RouteDistanceViewModel extends Notifier<RouteDistanceState> {
   @override
   RouteDistanceState build() {
     ref.onDispose(() => _debounce?.cancel());
-    final available = ref.watch(routeDistanceRepositoryProvider).isAvailable;
+    final routes = ref.watch(routeDistanceRepositoryProvider);
+    final available = routes.isAvailable;
     if (available) unawaited(Future.microtask(loadSaved));
-    return RouteDistanceState(available: available);
+    return RouteDistanceState(
+      available: available,
+      canLocate: routes.canLocate,
+    );
   }
 
   /// Reads the saved places from the device.
@@ -205,6 +241,7 @@ class RouteDistanceViewModel extends Notifier<RouteDistanceState> {
     final dropPick = picked != null && picked.label != text;
     state = state.copyWith(
       active: field,
+      clearLocationProblem: true,
       clearStart: dropPick && field == RouteField.start,
       clearEnd: dropPick && field == RouteField.end,
       suggestions: const [],
@@ -284,6 +321,48 @@ class RouteDistanceViewModel extends Notifier<RouteDistanceState> {
         (state.start == null ? RouteField.start : RouteField.end);
     unawaited(pick(field, saved.place));
     return (field: field, place: saved.place);
+  }
+
+  /// "Mein Standort": the device position becomes [field]'s place, labelled
+  /// [label]. Asked only on this tap. Returns the place, or null with
+  /// [RouteDistanceState.locationProblem] set.
+  Future<PlaceSuggestion?> useMyLocation(
+    RouteField field, {
+    required String label,
+  }) async {
+    if (state.locating != null) return null;
+    state = state.copyWith(
+      locating: field,
+      active: field,
+      clearLocationProblem: true,
+      clearFailure: true,
+    );
+    final result = await _routes.myLocation();
+    if (!ref.mounted) return null;
+    switch (result) {
+      case LocationFound(:final lat, :final lng):
+        final place = PlaceSuggestion(label: label, lat: lat, lng: lng);
+        state = state.copyWith(clearLocating: true);
+        // The pick is set at once; the distance follows when it is known.
+        unawaited(pick(field, place));
+        return place;
+      case LocationDenied():
+        state = state.copyWith(
+          clearLocating: true,
+          locationProblem: LocationProblem.denied,
+        );
+      case LocationDeniedForever():
+        state = state.copyWith(
+          clearLocating: true,
+          locationProblem: LocationProblem.blocked,
+        );
+      case LocationUnavailable():
+        state = state.copyWith(
+          clearLocating: true,
+          locationProblem: LocationProblem.unavailable,
+        );
+    }
+    return null;
   }
 
   /// "Neu berechnen": the user asked for it, so it overwrites a hand edit.

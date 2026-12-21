@@ -3334,4 +3334,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screenshotFeedbackAction => 'Feedback';
+
+  @override
+  String get routeMyLocation => 'My location';
+
+  @override
+  String get routeMyLocationLabel => 'My location';
+
+  @override
+  String get routeLocating => 'Finding your location …';
+
+  @override
+  String get routeLocationDenied =>
+      'That needs permission for your location. You can also type the place.';
+
+  @override
+  String get routeLocationBlocked =>
+      'Location is blocked for mitlio. Allow it in your phone\'s settings or type the place.';
+
+  @override
+  String get routeLocationUnavailable =>
+      'Your location could not be found. Check that location is on, or type the place.';
 }
