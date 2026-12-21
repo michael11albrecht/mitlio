@@ -1489,6 +1489,12 @@ abstract class AppLocalizations {
   /// **'Verbrauch'**
   String get tripConsumptionLabel;
 
+  /// No description provided for @tripConsumptionEstimateHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø-Wert, pass ihn an dein Auto an'**
+  String get tripConsumptionEstimateHint;
+
   /// No description provided for @tripUnitLitersPer100.
   ///
   /// In de, this message translates to:

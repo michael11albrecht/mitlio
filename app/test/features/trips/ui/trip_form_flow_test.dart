@@ -407,4 +407,19 @@ void main() {
     expect(find.text('€9.75'), findsOneWidget);
     expect(find.text('Anna gets €19.48'), findsOneWidget);
   });
+
+  tripTest('consumption is prefilled and marked as an estimate', (
+    tester,
+  ) async {
+    await pumpMitlio(
+      tester,
+      app,
+      location: '/groups/${group.id}/trip',
+      locale: const Locale('en'),
+    );
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('Average value, adjust it to your car'), findsOneWidget);
+    await type(tester, 'Consumption', '6.5');
+    expect(find.text('Average value, adjust it to your car'), findsNothing);
+  });
 }

@@ -896,6 +896,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tripConsumptionLabel => 'Verbrauch';
 
   @override
+  String get tripConsumptionEstimateHint => 'Ø-Wert, pass ihn an dein Auto an';
+
+  @override
   String get tripUnitLitersPer100 => 'l/100 km';
 
   @override
