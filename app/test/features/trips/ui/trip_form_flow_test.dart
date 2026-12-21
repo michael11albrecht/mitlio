@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mitlio/core/router.dart';
 import 'package:mitlio/debug/debug_snapshots.dart';
 import 'package:mitlio/debug/fakes/fake_screenshot_events.dart';
 import 'package:mitlio/features/expenses/data/repositories/expenses_repository.dart';
@@ -354,6 +355,34 @@ void main() {
     await pumpMitlio(tester, app, location: '/groups/${empty.id}/trip');
     expect(find.text('Noch niemand dabei'), findsOneWidget);
     expect(find.text('Fahrt speichern'), findsNothing);
+  });
+
+  tripTest('people added after the form was first opened show up', (
+    tester,
+  ) async {
+    final fresh = ok(
+      await app.groups.create(
+        name: 'Fahrgemeinschaft',
+        currency: Currency.eur,
+        createdBy: 'dev',
+      ),
+    );
+    final c = await pumpMitlio(
+      tester,
+      app,
+      location: '/groups/${fresh.id}/trip',
+    );
+    expect(find.text('Noch niemand dabei'), findsOneWidget);
+
+    c.read(routerProvider).go('/');
+    await tester.pumpAndSettle();
+    ok(await app.members.add(fresh.id, name: 'Anna'));
+    ok(await app.members.add(fresh.id, name: 'Ben'));
+    c.read(routerProvider).go('/groups/${fresh.id}/trip');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Noch niemand dabei'), findsNothing);
+    expect(find.text('Fahrt speichern'), findsOneWidget);
   });
 
   tripTest('an unknown group shows the error state', (tester) async {
