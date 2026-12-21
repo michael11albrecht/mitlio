@@ -21,6 +21,7 @@ import 'package:mitlio/features/rides/ui/rides_calculator.dart'
     show formatMilli;
 import 'package:mitlio/features/routes/ui/route_distance_panel.dart';
 import 'package:mitlio/features/routes/ui/route_distance_view_model.dart';
+import 'package:mitlio/features/screenshot/ui/screenshot_share_offer.dart';
 import 'package:mitlio/features/trips/ui/trip_form_view_model.dart';
 import 'package:mitlio/l10n/app_localizations.dart';
 import 'package:mitlio_domain/mitlio_domain.dart';
@@ -118,22 +119,29 @@ class _TripFormViewState extends ConsumerState<TripFormView> {
     }
   }
 
+  /// `Fahrt 120 km: 40,00 € gesamt` for the current result, the same text the
+  /// share button sends.
+  String _shareText(
+    AppLocalizations l10n,
+    MoneyFormat format,
+    TripFormLoaded s,
+  ) {
+    final e = s.evaluation;
+    final input = e.input!;
+    final driver = s.members.firstWhere((m) => m.id == input.driverId);
+    final meters = input.distanceMeters * (input.roundTrip ? 2 : 1);
+    return l10n.tripShareText(
+      formatMilli(meters, separator: format.decimalSeparator),
+      format.format(e.cost!.totalCents, s.group.currency),
+      format.format(e.perPersonCents!, s.group.currency),
+      tripMemberName(l10n, _vm.isStandalone, driver),
+    );
+  }
+
   Future<void> _share(MoneyFormat format, TripFormLoaded s) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final currency = s.group.currency;
-    final standalone = _vm.isStandalone;
-    final result = await _vm.shareResult((e) {
-      final input = e.input!;
-      final driver = s.members.firstWhere((m) => m.id == input.driverId);
-      final meters = input.distanceMeters * (input.roundTrip ? 2 : 1);
-      return l10n.tripShareText(
-        formatMilli(meters, separator: format.decimalSeparator),
-        format.format(e.cost!.totalCents, currency),
-        format.format(e.perPersonCents!, currency),
-        tripMemberName(l10n, standalone, driver),
-      );
-    });
+    final result = await _vm.shareResult((_) => _shareText(l10n, format, s));
     if (!mounted) return;
     if (result is Err) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.shareFailed)));
@@ -165,7 +173,13 @@ class _TripFormViewState extends ConsumerState<TripFormView> {
           ),
         ),
       ),
-      TripFormLoaded() => _form(context, state),
+      // A screenshot of a result outside a group offers to share it as text.
+      TripFormLoaded() => ScreenshotShareOffer(
+        text: _vm.isStandalone && state.evaluation.cost != null
+            ? _shareText(l10n, MoneyFormat.of(context), state)
+            : null,
+        child: _form(context, state),
+      ),
     };
   }
 

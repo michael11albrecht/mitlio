@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mitlio/debug/debug_snapshots.dart';
+import 'package:mitlio/debug/fakes/fake_screenshot_events.dart';
 import 'package:mitlio/features/expenses/data/repositories/expenses_repository.dart';
 import 'package:mitlio/features/groups/data/repositories/groups_repository.dart';
 import 'package:mitlio/features/members/data/repositories/members_repository.dart';
+import 'package:mitlio/features/screenshot/data/screenshot_providers.dart';
 import 'package:mitlio_domain/mitlio_domain.dart';
 
 import '../../../helpers/fake_app.dart';
@@ -165,6 +167,59 @@ void main() {
     expect(text, contains('15,12'));
     expect(text, contains('7,56'));
     expect(text, endsWith('an Person 1'));
+  });
+
+  const prompt = 'Lieber als Text teilen? Dann kann jeder es direkt lesen.';
+
+  Future<FakeScreenshotEvents> openTrip(
+    WidgetTester tester,
+    String location,
+  ) async {
+    final events = FakeScreenshotEvents();
+    await pumpMitlio(
+      tester,
+      app,
+      location: location,
+      extra: [screenshotEventsProvider.overrideWithValue(events)],
+    );
+    return events;
+  }
+
+  tripTest('a screenshot outside a group offers the result as text', (
+    tester,
+  ) async {
+    final events = await openTrip(tester, '/trip');
+    await type(tester, 'Strecke (einfach)', '120');
+    await type(tester, 'Verbrauch', '7');
+    await type(tester, 'Preis pro Liter', '1,80');
+    await tester.pump();
+    events.trigger();
+    await tester.pumpAndSettle();
+    expect(find.text(prompt), findsOneWidget);
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Teilen'));
+    await tester.pump();
+    expect(app.share.shared, hasLength(1));
+    expect(app.share.shared.single, contains('120 km'));
+    expect(app.share.shared.single, endsWith('an Person 1'));
+  });
+
+  tripTest('a screenshot without a result offers nothing', (tester) async {
+    final events = await openTrip(tester, '/trip');
+    events.trigger();
+    await tester.pumpAndSettle();
+    expect(find.text(prompt), findsNothing);
+  });
+
+  tripTest('a result that goes away withdraws the offer', (tester) async {
+    final events = await openTrip(tester, '/trip');
+    await type(tester, 'Strecke (einfach)', '120');
+    await type(tester, 'Verbrauch', '7');
+    await type(tester, 'Preis pro Liter', '1,80');
+    await type(tester, 'Strecke (einfach)', '');
+    await tester.pump();
+    events.trigger();
+    await tester.pumpAndSettle();
+    expect(find.text(prompt), findsNothing);
   });
 
   tripTest('implausible numbers are flagged and cannot be shared (#147)', (
