@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.7.0](https://github.com/michael11albrecht/mitlio/compare/mitlio-v0.6.0...mitlio-v0.7.0) (2026-12-21)
+
+
+### Features
+
+* **app:** offer text share or feedback after a screenshot ([#343](https://github.com/michael11albrecht/mitlio/issues/343)) ([403245a](https://github.com/michael11albrecht/mitlio/commit/403245aff5311cb96352534a5ba4f1a643a22ccf))
+* **app:** ReceiptOcrService, ReceiptScanner, fakes and ReceiptScanService (P9r-T04, [#304](https://github.com/michael11albrecht/mitlio/issues/304)) ([#309](https://github.com/michael11albrecht/mitlio/issues/309)) ([3b40bcf](https://github.com/michael11albrecht/mitlio/commit/3b40bcf59eff70e49b7d91d429d20613252a5f05))
+* **app:** screenshot of a ride result outside a group offers text share ([#345](https://github.com/michael11albrecht/mitlio/issues/345)) ([1223f54](https://github.com/michael11albrecht/mitlio/commit/1223f546ef2fc8999b4cc52880de8959271061a6))
+* opt-in payment reminders (P9-T04) ([#313](https://github.com/michael11albrecht/mitlio/issues/313)) ([fe0858d](https://github.com/michael11albrecht/mitlio/commit/fe0858d66a73c3f8212ca9766509ede494587dd1))
+
+
+### Bug Fixes
+
+* **app:** bottom buttons stay above the iOS "Fertig" bar ([#349](https://github.com/michael11albrecht/mitlio/issues/349)) ([12e8631](https://github.com/michael11albrecht/mitlio/commit/12e86319cc7a91b190f6f3125b013b2e32d63e45))
+* **app:** feedback drive sync, setBackend, hint after typing, privacy heading ([#286](https://github.com/michael11albrecht/mitlio/issues/286) [#287](https://github.com/michael11albrecht/mitlio/issues/287) [#288](https://github.com/michael11albrecht/mitlio/issues/288) [#290](https://github.com/michael11albrecht/mitlio/issues/290)) ([#311](https://github.com/michael11albrecht/mitlio/issues/311)) ([6ea1529](https://github.com/michael11albrecht/mitlio/commit/6ea15296946446aa678d5a16aa2040a06f28018d))
+* **app:** settings list clears the bottom system inset ([#331](https://github.com/michael11albrecht/mitlio/issues/331)) ([9547d14](https://github.com/michael11albrecht/mitlio/commit/9547d14e4c16721a3c71d65cc2806c906e36d425))
+* **app:** trip form follows members added after it was first opened ([#348](https://github.com/michael11albrecht/mitlio/issues/348)) ([c437ab6](https://github.com/michael11albrecht/mitlio/commit/c437ab630d09a6706c38ccf049cbb2f31fa2cc17))
+* **ci:** confirm functions deploy non-interactively with --yes ([#327](https://github.com/michael11albrecht/mitlio/issues/327)) ([0945bc1](https://github.com/michael11albrecht/mitlio/commit/0945bc10bf58b6a78be114526cce0e03e7a6a449))
+* **ci:** push migrations to the linked project with db push --remote ([#324](https://github.com/michael11albrecht/mitlio/issues/324)) ([a65793b](https://github.com/michael11albrecht/mitlio/commit/a65793bfb21093b3005a2a32fd11364ab2aaa8cb))
+* **ci:** secrets set --yes and migration list --remote in deploy workflows ([#328](https://github.com/michael11albrecht/mitlio/issues/328)) ([2f8805d](https://github.com/michael11albrecht/mitlio/commit/2f8805dc116667ca1b0e5c9803ff5677a9a449ec))
+* **web:** cap prose line length and balance wrapping ([#330](https://github.com/michael11albrecht/mitlio/issues/330)) ([c4b2ff3](https://github.com/michael11albrecht/mitlio/commit/c4b2ff333480722e8b1ce167f41c01a3d80abb86))
+
 ## [0.6.0](https://github.com/michael11albrecht/mitlio/compare/mitlio-v0.5.0...mitlio-v0.6.0) (2026-11-29)
 
 
