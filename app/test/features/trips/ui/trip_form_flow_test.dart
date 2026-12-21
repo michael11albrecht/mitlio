@@ -407,4 +407,35 @@ void main() {
     expect(find.text('€9.75'), findsOneWidget);
     expect(find.text('Anna gets €19.48'), findsOneWidget);
   });
+
+  testWidgets('km field takes focus once; scrolling back never refocuses it', (
+    tester,
+  ) async {
+    // A short screen: the km field leaves the lazy list when scrolled away.
+    tester.view
+      ..physicalSize = const Size(800, 700)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpMitlio(tester, app, location: '/groups/${group.id}/trip');
+    await tester.pumpAndSettle();
+
+    final km = find.widgetWithText(TextField, 'Strecke (einfach)');
+    bool kmFocused() => find
+        .descendant(of: km, matching: find.byType(EditableText))
+        .evaluate()
+        .any((e) => (e.widget as EditableText).focusNode.hasPrimaryFocus);
+    expect(kmFocused(), isTrue);
+
+    // The user dismisses the keyboard, then scrolls down and back up.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(km, findsNothing);
+    await tester.drag(find.byType(ListView).first, const Offset(0, 2000));
+    await tester.pumpAndSettle();
+
+    expect(km, findsOneWidget);
+    expect(kmFocused(), isFalse);
+  });
 }

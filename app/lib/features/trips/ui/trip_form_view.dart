@@ -46,6 +46,9 @@ class _TripFormViewState extends ConsumerState<TripFormView> {
   final _tolls = TextEditingController();
   final _ferry = TextEditingController();
   final _title = TextEditingController();
+  // Owned here, not `autofocus`: the lazy list disposes the km field when it
+  // scrolls away, and `autofocus` would reopen the keyboard on scroll-back.
+  final _distanceFocus = FocusNode();
   var _filled = false;
 
   TripFormViewModel get _vm =>
@@ -53,6 +56,7 @@ class _TripFormViewState extends ConsumerState<TripFormView> {
 
   @override
   void dispose() {
+    _distanceFocus.dispose();
     for (final c in [
       _distance,
       _consumption,
@@ -73,6 +77,9 @@ class _TripFormViewState extends ConsumerState<TripFormView> {
   void _fill(TripInputs inputs, String decimalSeparator) {
     if (_filled) return;
     _filled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _distanceFocus.requestFocus();
+    });
     String local(String s) => s.replaceAll('.', decimalSeparator);
     _distance.text = local(inputs.distance);
     _consumption.text = local(inputs.consumption);
@@ -247,7 +254,7 @@ class _TripFormViewState extends ConsumerState<TripFormView> {
                         .noteManualEdit();
                     vm.setDistance(text);
                   },
-                  autofocus: true,
+                  focusNode: _distanceFocus,
                   large: true,
                 ),
                 RouteDistancePanel(
@@ -453,7 +460,7 @@ class _NumberField extends StatelessWidget {
     required this.suffix,
     required this.error,
     required this.onChanged,
-    this.autofocus = false,
+    this.focusNode,
     this.large = false,
   });
 
@@ -462,7 +469,7 @@ class _NumberField extends StatelessWidget {
   final String suffix;
   final String? error;
   final ValueChanged<String> onChanged;
-  final bool autofocus;
+  final FocusNode? focusNode;
   final bool large;
 
   @override
@@ -470,7 +477,7 @@ class _NumberField extends StatelessWidget {
     return NumberPadDone(
       child: TextField(
         controller: controller,
-        autofocus: autofocus,
+        focusNode: focusNode,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [
           FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]')),
