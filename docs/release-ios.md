@@ -15,6 +15,7 @@ Bundle ids come from `app/app_identity.yaml`: `app.mitlio` (prod), `app.mitlio.d
 
 ## Notes
 
+- The build passes `--dart-define-from-file=config/<flavor>.json` (Supabase URL and anon key, no secrets). Without it the app has no backend: no sync, no feedback entry. The lane fails when the file is missing.
 - Build number = latest TestFlight build + 1. Version name comes from `pubspec.yaml`.
 - Nightly run skips when `main` has not changed since the last successful run.
 - `ITSAppUsesNonExemptEncryption=false` in Info.plist answers export compliance (standard encryption only).

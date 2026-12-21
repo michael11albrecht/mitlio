@@ -89,8 +89,14 @@ platform :ios do
       "uploadSymbols" => true
     }.to_plist)
 
+    # Without the flavor config the app has no backend (sync, feedback and
+    # route search stay off), so a build without it must not ship.
+    config = "config/#{flavor}.json"
+    UI.user_error!("Missing app/#{config}") unless File.exist?(File.expand_path("../../#{config}", __dir__))
+
     sh(
       "cd ../.. && flutter build ipa --release --flavor #{flavor} " \
+      "--dart-define-from-file=#{config} " \
       "--build-number #{build_number} --export-options-plist=#{export_options}"
     )
 
