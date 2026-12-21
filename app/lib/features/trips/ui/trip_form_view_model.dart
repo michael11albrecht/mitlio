@@ -374,8 +374,36 @@ class TripFormViewModel extends Notifier<TripFormState> {
 
   @override
   TripFormState build() {
+    if (!isStandalone) _followMembers();
     unawaited(_load());
     return const TripFormLoading();
+  }
+
+  /// This ViewModel outlives the screen, so people added (or renamed or
+  /// removed) after the form was first opened must reach it: reload when the
+  /// group's members no longer match the loaded ones.
+  void _followMembers() {
+    final sub = ref
+        .read(membersRepositoryProvider)
+        .watchMembers(groupId)
+        .listen(
+          (members) {
+            final s = state;
+            if (s is! TripFormLoaded) return;
+            final same =
+                s.members.length == members.length &&
+                [
+                  for (var i = 0; i < members.length; i++)
+                    s.members[i].id == members[i].id &&
+                        s.members[i].name == members[i].name,
+                ].every((e) => e);
+            if (!same) unawaited(_load());
+          },
+          onError: (Object e) {
+            if (ref.mounted) state = TripFormFailure(Storage(e));
+          },
+        );
+    ref.onDispose(() => unawaited(sub.cancel()));
   }
 
   Future<void> _load() async {
