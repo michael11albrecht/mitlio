@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mitlio/core/router.dart';
 import 'package:mitlio/core/theme/theme.dart';
+import 'package:mitlio/core/widgets/number_pad_done.dart';
 import 'package:mitlio/features/push/ui/push_host.dart';
 import 'package:mitlio/features/recurring/ui/recurring_host.dart';
 import 'package:mitlio/features/screenshot/ui/screenshot_host.dart';
@@ -24,7 +25,9 @@ class MitlioApp extends ConsumerWidget {
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) => PushHost(
-        child: RecurringHost(child: ScreenshotHost(child: child!)),
+        child: RecurringHost(
+          child: ScreenshotHost(child: NumberPadDoneInset(child: child!)),
+        ),
       ),
       theme: MitlioTheme.light,
       darkTheme: MitlioTheme.dark,

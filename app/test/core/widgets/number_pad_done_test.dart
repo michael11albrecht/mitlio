@@ -1,7 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mitlio/core/app.dart';
+import 'package:mitlio/core/theme/theme.dart';
+import 'package:mitlio/core/ui/setup_flow/step_scaffold.dart';
 import 'package:mitlio/core/widgets/number_pad_done.dart';
+import 'package:mitlio/l10n/app_localizations.dart';
 
 import '../../helpers/themed_app.dart';
 
@@ -110,7 +114,68 @@ void main() {
     );
     handle.dispose();
   });
+  testWidgets('iOS: "Weiter" stays above the Fertig bar', (tester) async {
+    _platform(TargetPlatform.iOS);
+    tester.view
+      ..physicalSize = const Size(800, 1600)
+      ..devicePixelRatio = 2
+      ..viewInsets = const FakeViewPadding(bottom: 600);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_step());
+    await tester.tap(find.byKey(const Key('num')));
+    await tester.pumpAndSettle();
+    expect(find.text('Fertig'), findsOneWidget);
+    final next = tester.getRect(find.widgetWithText(FilledButton, 'Weiter'));
+    final bar = tester.getRect(find.byType(Material).last);
+    expect(
+      next.bottom,
+      lessThanOrEqualTo(tester.getTopLeft(find.text('Fertig')).dy),
+    );
+    expect(next.bottom, lessThanOrEqualTo(bar.top + 0.01));
+  });
+
+  testWidgets('iOS: the room for the bar goes away with it', (tester) async {
+    _platform(TargetPlatform.iOS);
+    tester.view
+      ..physicalSize = const Size(800, 1600)
+      ..devicePixelRatio = 2
+      ..viewInsets = const FakeViewPadding(bottom: 600);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_step());
+    await tester.tap(find.byKey(const Key('num')));
+    await tester.pumpAndSettle();
+    final withBar = tester.getRect(find.widgetWithText(FilledButton, 'Weiter'));
+    await tester.tap(find.text('Fertig'));
+    await tester.pumpAndSettle();
+    final without = tester.getRect(find.widgetWithText(FilledButton, 'Weiter'));
+    expect(without.bottom, greaterThan(withBar.bottom));
+    expect(numberPadDoneBarActive.value, isFalse);
+  });
 }
+
+/// A setup step ("Wie weit ist es?") under the app-level inset, like
+/// `MitlioApp` builds it (the inset wraps the Navigator, above the Scaffold).
+Widget _step() => MaterialApp(
+  theme: MitlioTheme.light,
+  locale: const Locale('de'),
+  localizationsDelegates: mitlioLocalizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  builder: (context, app) => NumberPadDoneInset(child: app!),
+  home: Scaffold(
+    body: StepScaffold(
+      current: 1,
+      total: 3,
+      title: 'Wie weit ist es?',
+      onNext: () {},
+      child: const NumberPadDone(
+        child: TextField(
+          key: Key('num'),
+          keyboardType: TextInputType.numberWithOptions(decimal: true),
+        ),
+      ),
+    ),
+  ),
+);
 
 void _platform(TargetPlatform p) {
   debugDefaultTargetPlatformOverride = p;
